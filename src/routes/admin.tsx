@@ -8,6 +8,7 @@ import { rebuildSearchIndex } from '../lib/search'
 import { formatVnd } from '../lib/text'
 import { AdminLayout } from '../views/admin-layout'
 import { Dashboard, loadDashboard } from '../views/admin-dashboard'
+import { work } from './admin-work'
 
 export const admin = new Hono<AppEnv>()
 const COOKIE = 'mlot_admin'
@@ -80,7 +81,7 @@ admin.use('*', async (c, next) => {
   c.set('admin', user)
   if (!c.req.path.includes('/api/')) {
     const r = await c.env.DB.prepare(
-      "SELECT (SELECT COUNT(*) FROM orders WHERE status = 'Chờ thanh toán') AS o, (SELECT COUNT(*) FROM quote_requests WHERE handled = 0) AS q",
+      "SELECT (SELECT COUNT(*) FROM orders WHERE status = 'Chờ thanh toán') AS o, (SELECT COUNT(*) FROM quote_requests WHERE status = 'Mới') AS q",
     ).first<{ o: number; q: number }>()
     c.set('badges', { orders: r?.o ?? 0, quotes: r?.q ?? 0 })
   }
@@ -98,118 +99,8 @@ admin.get('/', async (c) => {
   )
 })
 
-// Trạng thái đơn: lưu tên cũ trong cơ sở dữ liệu, hiện tên dễ hiểu theo chế độ giỏ hàng
-const STATUSES = ['Chờ thanh toán', 'Đã thanh toán', 'Đã giao', 'Huỷ']
-const statusLabel = (env: AppEnv['Bindings'], s: string) =>
-  (env.CHECKOUT_MODE || 'quote') !== 'pay'
-    ? ({ 'Chờ thanh toán': 'Chờ gọi lại', 'Đã thanh toán': 'Đã chốt đơn', 'Đã giao': 'Đã giao', 'Huỷ': 'Huỷ' } as Record<string, string>)[s] || s
-    : s
-const statusTone = (s: string) => (s === 'Chờ thanh toán' ? 'warn' : s === 'Huỷ' ? 'mute' : 'good')
-// Giờ lưu UTC, hiện giờ Việt Nam
-const vnTime = (t: string) => {
-  const d = new Date(t.replace(' ', 'T') + 'Z')
-  if (isNaN(+d)) return t
-  const v = new Date(+d + 7 * 3600e3).toISOString()
-  return `${v.slice(11, 16)} ${v.slice(8, 10)}/${v.slice(5, 7)}/${v.slice(0, 4)}`
-}
-
-admin.get('/don-hang', async (c) => {
-  const st = c.req.query('tt') || ''
-  const stmt = STATUSES.includes(st)
-    ? c.env.DB.prepare('SELECT * FROM orders WHERE status = ? ORDER BY id DESC LIMIT 200').bind(st)
-    : c.env.DB.prepare('SELECT * FROM orders ORDER BY id DESC LIMIT 200')
-  const { results } = await stmt.all<{
-    id: number; code: string; customer_name: string; phone: string; address: string | null; note: string | null; total: number; status: string; created_at: string
-  }>()
-  return c.html(
-    <AdminLayout title="Đơn hàng" sub="Khách gửi từ giỏ hàng. Gọi lại theo số điện thoại rồi cập nhật trạng thái." active="orders" v={c.var}>
-      <div class="ad-chips">
-        <a href="/admin/don-hang" class={!st ? 'on' : undefined}>Tất cả</a>
-        {STATUSES.map((s) => <a href={`/admin/don-hang?tt=${encodeURIComponent(s)}`} class={st === s ? 'on' : undefined}>{statusLabel(c.env, s)}</a>)}
-      </div>
-      <div class="ad-card ad-table-card">
-        {!results.length ? (
-          <div class="ad-empty"><b>Chưa có đơn hàng nào{st ? ' ở trạng thái này' : ''}.</b><span>Khi khách gửi từ giỏ hàng, đơn sẽ hiện ở đây.</span></div>
-        ) : (
-          <table class="ad-table">
-            <thead><tr><th>Mã đơn</th><th>Khách hàng</th><th>Tổng</th><th>Trạng thái</th><th>Thời gian</th><th>Cập nhật</th></tr></thead>
-            <tbody>
-              {results.map((o) => (
-                <tr>
-                  <td data-label="Mã đơn"><a href={`/don-hang/${o.code}`} target="_blank" class="ad-code">{o.code}</a></td>
-                  <td data-label="Khách hàng">
-                    <b>{o.customer_name}</b>
-                    <a href={`tel:${o.phone}`} class="ad-tel">{o.phone}</a>
-                    {o.address && <small class="ad-muted">{o.address}</small>}
-                    {o.note && <small class="ad-muted">Ghi chú: {o.note}</small>}
-                  </td>
-                  <td data-label="Tổng" class="ad-num">{formatVnd(o.total)}</td>
-                  <td data-label="Trạng thái"><span class={'ad-pill ' + statusTone(o.status)}>{statusLabel(c.env, o.status)}</span></td>
-                  <td data-label="Thời gian" class="ad-muted">{vnTime(o.created_at)}</td>
-                  <td data-label="Cập nhật">
-                    <form method="post" action={`/admin/don-hang/${o.id}`} class="ad-inline" data-loader="Đang lưu…">
-                      <select name="status" aria-label="Trạng thái">
-                        {STATUSES.map((s) => <option value={s} selected={s === o.status}>{statusLabel(c.env, s)}</option>)}
-                      </select>
-                      <button class="ad-btn">Lưu</button>
-                    </form>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        )}
-      </div>
-    </AdminLayout>,
-  )
-})
-admin.post('/don-hang/:id', async (c) => {
-  const f = await c.req.parseBody()
-  const status = String(f.status)
-  if (!STATUSES.includes(status)) return c.redirect('/admin/don-hang')
-  await c.env.DB.prepare('UPDATE orders SET status = ? WHERE id = ?').bind(status, Number(c.req.param('id'))).run()
-  return c.redirect('/admin/don-hang')
-})
-
-admin.get('/bao-gia', async (c) => {
-  const { results } = await c.env.DB.prepare('SELECT * FROM quote_requests ORDER BY handled, id DESC LIMIT 200').all<{
-    id: number; name: string; phone: string; vehicle: string; message: string; product_sku: string | null; handled: number; created_at: string
-  }>()
-  return c.html(
-    <AdminLayout title="Yêu cầu báo giá" sub="Khách chưa tìm thấy phụ tùng hoặc chưa chắc đúng xe. Gọi lại tư vấn rồi bấm Đã xử lý." active="quotes" v={c.var}>
-      <div class="ad-card ad-table-card">
-        {!results.length ? (
-          <div class="ad-empty"><b>Chưa có yêu cầu báo giá nào.</b><span>Yêu cầu từ trang "Yêu cầu báo giá" sẽ hiện ở đây.</span></div>
-        ) : (
-          <table class="ad-table">
-            <thead><tr><th>Khách hàng</th><th>Xe</th><th>Cần tìm</th><th>Thời gian</th><th>Trạng thái</th></tr></thead>
-            <tbody>
-              {results.map((q) => (
-                <tr class={q.handled ? 'is-done' : undefined}>
-                  <td data-label="Khách hàng"><b>{q.name}</b><a href={`tel:${q.phone}`} class="ad-tel">{q.phone}</a></td>
-                  <td data-label="Xe">{q.vehicle || '—'}</td>
-                  <td data-label="Cần tìm">{q.message || '—'}{q.product_sku && <small class="ad-muted">Đang xem mã: {q.product_sku}</small>}</td>
-                  <td data-label="Thời gian" class="ad-muted">{vnTime(q.created_at)}</td>
-                  <td data-label="Trạng thái">
-                    {q.handled ? (
-                      <span class="ad-pill good">Đã xử lý</span>
-                    ) : (
-                      <form method="post" action={`/admin/bao-gia/${q.id}`} class="ad-inline" data-loader="Đang lưu…"><span class="ad-pill warn">Chờ gọi lại</span><button class="ad-btn">Đã xử lý</button></form>
-                    )}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        )}
-      </div>
-    </AdminLayout>,
-  )
-})
-admin.post('/bao-gia/:id', async (c) => {
-  await c.env.DB.prepare('UPDATE quote_requests SET handled = 1 WHERE id = ?').bind(Number(c.req.param('id'))).run()
-  return c.redirect('/admin/bao-gia')
-})
+// Đơn hàng, yêu cầu báo giá: xem src/routes/admin-work.tsx
+admin.route('/', work)
 
 // Bộ lọc nhanh danh sách sản phẩm (bấm từ ô số liệu ở trang Tổng quan)
 const PRODUCT_FILTERS: Record<string, { label: string; where: string }> = {

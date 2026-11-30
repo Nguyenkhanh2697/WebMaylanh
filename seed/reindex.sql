@@ -5,6 +5,6 @@ SELECT p.id, p.sku, p.name,
        COALESCE(p.oem_codes, '') || ' ' || COALESCE(p.equiv_codes, '') || ' ' ||
          upper(replace(replace(replace(COALESCE(p.sku,'') || ' ' || COALESCE(p.oem_codes, '') || ' ' || COALESCE(p.equiv_codes, ''), '-', ''), '.', ''), '/', '')),
        COALESCE(p.brand, '') || ' ' || COALESCE(p.origin, ''),
-       COALESCE((SELECT group_concat(DISTINCT f.make || ' ' || f.model) FROM fitments f
+       COALESCE((SELECT group_concat(DISTINCT f.make || ' ' || f.model || ' ' || replace(replace(replace(f.model, '-', ''), ' ', ''), '.', '')) FROM fitments f
                  WHERE f.group_key = COALESCE(p.vehicle_group, p.sku)), '')
 FROM products p;

@@ -100,6 +100,8 @@ export async function importProducts(db: D1Database, rows: ProductRow[]) {
 // Nhập sheet "Xe phù hợp": thay toàn bộ xe của mỗi mã nhóm có trong file.
 export async function importFitments(db: D1Database, rows: FitmentRow[]) {
   const errors: RowError[] = []
+  // Các dòng của từng mã nhóm, để báo lỗi đúng số dòng
+  const rowsOf: Record<string, number[]> = {}
   const valid: { group: string; vals: unknown[] }[] = []
   const thisYear = new Date().getFullYear()
 
@@ -107,6 +109,8 @@ export async function importFitments(db: D1Database, rows: FitmentRow[]) {
     const group = s(r.group_key)
     if (!group && !s(r.make)) continue
     if (!group) { errors.push({ row: r.row, message: 'Thiếu mã nhóm xe / mã sản phẩm' }); continue }
+    if (!(group in rowsOf)) rowsOf[group] = []
+    rowsOf[group].push(r.row)
     const make = s(r.make)
     const models = splitList(r.model)
     const yf = toInt(r.year_from)
@@ -135,7 +139,10 @@ export async function importFitments(db: D1Database, rows: FitmentRow[]) {
     results.forEach((r) => known.add(r.g))
   }
   const unknown = groups.filter((g) => !known.has(g))
-  unknown.forEach((g) => errors.push({ row: 0, message: `Mã "${g}" chưa có ở sheet Sản phẩm` }))
+  unknown.forEach((g) => {
+    const rs = rowsOf[g] || []
+    errors.push({ row: rs[0] || 0, message: `Mã "${g}" chưa có ở sheet Sản phẩm, hoặc dòng sản phẩm đó đang lỗi (${rs.length} dòng xe bị bỏ qua${rs.length > 1 ? ': dòng ' + rs.join(', ') : ''})` })
+  })
 
   const stmts: D1PreparedStatement[] = []
   for (const g of groups.filter((g) => known.has(g))) stmts.push(db.prepare('DELETE FROM fitments WHERE group_key = ?').bind(g))

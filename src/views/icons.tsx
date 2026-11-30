@@ -191,3 +191,15 @@ export const IconDatabase: FC<P> = (p) => (
 export const IconRocket: FC<P> = (p) => (
   <S {...p}><path d="M14 4c3 0 6 3 6 6l-7 7-6-6zM7 11l-3 1 2 2M13 17l-1 3-2-2M15 9h.01" /></S>
 )
+export const IconPrint: FC<P> = (p) => (
+  <S {...p}><path d="M7 9V3h10v6M7 17H5a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2M7 14h10v7H7z" /></S>
+)
+export const IconDownload: FC<P> = (p) => (
+  <S {...p}><path d="M12 4v12M7.5 11.5 12 16l4.5-4.5M4 17v1a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-1" /></S>
+)
+export const IconNote: FC<P> = (p) => (
+  <S {...p}><path d="M5 4h14v11l-5 5H5zM14 20v-5h5M8.5 9h7M8.5 12.5h4" /></S>
+)
+export const IconBack: FC<P> = (p) => (
+  <S {...p}><path d="M19 12H5M11 6l-6 6 6 6" /></S>
+)

@@ -152,7 +152,8 @@ export async function searchProducts(db: D1Database, p: SearchParams) {
   return { hits: results.slice(0, PAGE_SIZE), page, hasMore, total: cnt?.n ?? 0 }
 }
 
-// Làm lại chỉ mục tìm kiếm sau khi nhập Excel. "vehicles" chứa hãng + dòng xe để gõ "Ranger" là ra.
+// Làm lại chỉ mục tìm kiếm sau khi nhập Excel. "vehicles" chứa hãng + dòng xe để gõ "Ranger" là ra,
+// kèm tên xe viết liền để gõ "dmax", "cx5" vẫn ra "D-Max", "CX-5".
 export async function rebuildSearchIndex(db: D1Database) {
   await db.batch([
     db.prepare('DELETE FROM products_fts'),
@@ -162,7 +163,7 @@ export async function rebuildSearchIndex(db: D1Database) {
              COALESCE(p.oem_codes, '') || ' ' || COALESCE(p.equiv_codes, '') || ' ' ||
                upper(replace(replace(replace(COALESCE(p.sku,'') || ' ' || COALESCE(p.oem_codes, '') || ' ' || COALESCE(p.equiv_codes, ''), '-', ''), '.', ''), '/', '')),
              COALESCE(p.brand, '') || ' ' || COALESCE(p.origin, ''),
-             COALESCE((SELECT group_concat(DISTINCT f.make || ' ' || f.model) FROM fitments f
+             COALESCE((SELECT group_concat(DISTINCT f.make || ' ' || f.model || ' ' || replace(replace(replace(f.model, '-', ''), ' ', ''), '.', '')) FROM fitments f
                        WHERE f.group_key = COALESCE(p.vehicle_group, p.sku)), '')
       FROM products p`),
   ])

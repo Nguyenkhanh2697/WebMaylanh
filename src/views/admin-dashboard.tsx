@@ -37,8 +37,8 @@ export async function loadDashboard(env: Env): Promise<DashData> {
       (SELECT COUNT(*) FROM quote_requests WHERE ${day('created_at')} >= ${WEEK_START}) AS q_week,
       (SELECT COALESCE(SUM(total), 0) FROM orders WHERE ${day('created_at')} >= ${WEEK_START} AND status != 'Huỷ') AS v_week,
       (SELECT COUNT(*) FROM orders WHERE status = 'Chờ thanh toán') AS o_wait,
-      (SELECT COUNT(*) FROM quote_requests WHERE handled = 0) AS q_wait,
-      (SELECT COUNT(*) FROM orders WHERE ${day('created_at')} >= ${WEEK_START} AND status IN ('Đã thanh toán', 'Đã giao'))
+      (SELECT COUNT(*) FROM quote_requests WHERE status = 'Mới') AS q_wait,
+      (SELECT COUNT(*) FROM orders WHERE ${day('created_at')} >= ${WEEK_START} AND status IN ('Đã thanh toán', 'Đang giao', 'Đã giao'))
         + (SELECT COUNT(*) FROM quote_requests WHERE ${day('created_at')} >= ${WEEK_START} AND handled = 1) AS done_week`),
     db.prepare(`SELECT COUNT(*) AS sku_n, COUNT(DISTINCT slug) AS page_n, COUNT(DISTINCT category) AS cat_n,
       COALESCE(SUM(status != 'Hết hàng'), 0) AS in_stock, COALESCE(SUM(status = 'Hết hàng'), 0) AS out,
@@ -51,7 +51,7 @@ export async function loadDashboard(env: Env): Promise<DashData> {
     db.prepare(`SELECT * FROM (
       SELECT 'order' AS kind, code AS ref, customer_name AS name, phone, total, (status = 'Chờ thanh toán') AS open, created_at FROM orders
       UNION ALL
-      SELECT 'quote', CAST(id AS TEXT), name, phone, NULL, (handled = 0), created_at FROM quote_requests
+      SELECT 'quote', CAST(id AS TEXT), name, phone, NULL, (status = 'Mới'), created_at FROM quote_requests
     ) ORDER BY created_at DESC LIMIT 6`),
   ])
   const first = <T,>(r: D1Result) => r.results[0] as T
@@ -167,7 +167,7 @@ export const Dashboard: FC<{ d: DashData; quoteMode: boolean }> = ({ d, quoteMod
         <Kpi tone="k2" icon={<IconMoney size={26} />} label={quoteMode ? 'Giá trị giỏ hàng hôm nay' : 'Doanh thu đơn hôm nay'} value={formatVnd(t.v_today)}
           sub={`7 ngày: ${formatVnd(t.v_week)}`} />
         <Kpi tone={wait ? 'k3' : 'k3 is-zero'} icon={<IconClock size={26} />} label="Đang chờ gọi lại" value={n0(wait)}
-          sub={wait ? 'Bấm để xử lý ngay →' : 'Đã xử lý hết, tốt lắm!'} href={t.o_wait ? '/admin/don-hang?tt=' + encodeURIComponent('Chờ thanh toán') : '/admin/bao-gia'} />
+          sub={wait ? 'Bấm để xử lý ngay →' : 'Đã xử lý hết, tốt lắm!'} href={t.o_wait ? '/admin/don-hang?tt=' + encodeURIComponent('Chờ thanh toán') : '/admin/bao-gia?tt=' + encodeURIComponent('Mới')} />
         <Kpi tone="k4" icon={<IconBox size={26} />} label="Sản phẩm trên web" value={n0(p.page_n)}
           sub={`${n0(p.sku_n)} mã · ${p.cat_n} danh mục`} href="/admin/san-pham" />
       </section>
