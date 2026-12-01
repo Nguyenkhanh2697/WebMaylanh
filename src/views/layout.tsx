@@ -41,7 +41,7 @@ export const Layout: FC<LayoutProps> = ({ env, title, description, canonical, js
   <html lang="vi">
     <head>
       <meta charset="utf-8" />
-      <meta name="viewport" content="width=device-width, initial-scale=1" />
+      <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
       <title>{title}</title>
       {description && <meta name="description" content={description} />}
       {canonical && <link rel="canonical" href={env.SITE_URL + canonical} />}

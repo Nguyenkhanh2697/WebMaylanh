@@ -4,6 +4,9 @@
 // - window.FormCheck.validate(form) / .show(el, msg) / .clear(el)
 // - window.Loader.show(text, sub, delayMs) / .hide()
 ;(() => {
+  // Chặn chụm 2 ngón phóng to trên iPhone (Safari bỏ qua user-scalable=no)
+  document.addEventListener('gesturestart', (e) => e.preventDefault())
+
   // ---------- Màn hình chờ ----------
   const FAN = '<svg class="ld-fan" viewBox="0 0 120 120" aria-hidden="true">' +
     '<circle class="ld-ring" cx="60" cy="60" r="54"/>' +

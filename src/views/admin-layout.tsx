@@ -31,7 +31,7 @@ export const AdminLayout: FC<Props> = ({ title, sub, active, v, bare, actions, c
   <html lang="vi">
     <head>
       <meta charset="utf-8" />
-      <meta name="viewport" content="width=device-width, initial-scale=1" />
+      <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
       <meta name="robots" content="noindex" />
       <title>{title} – Quản trị DQT</title>
       <link rel="icon" href="/logo-mark.svg" />
