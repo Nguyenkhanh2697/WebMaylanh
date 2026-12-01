@@ -71,6 +71,110 @@ if (makeSel) {
   loadModels()
 }
 
+// Hãng xe / Tên xe: gõ để lọc rồi chọn trong danh sách gợi ý (gõ không dấu, sai 1–2 chữ vẫn ra).
+// Ô <select> gốc vẫn giữ (ẩn) để gửi form và để phần tải dòng xe ở trên chạy như cũ.
+const fold = (s) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').replace(/[^a-z0-9]/g, '')
+function typoDist(a, b) { // số lần sửa (thêm/bớt/đổi/đảo 2 chữ cạnh nhau)
+  const d = Array.from({ length: a.length + 1 }, (_, i) => [i, ...Array(b.length).fill(0)])
+  for (let j = 1; j <= b.length; j++) d[0][j] = j
+  for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) {
+    d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1))
+    if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1)
+  }
+  return d[a.length][b.length]
+}
+function rank(q, t) { // t đã bỏ dấu; 0 = khớp đầu, 1 = có chứa, 2 = gần đúng, -1 = không khớp
+  if (!q || t.startsWith(q)) return 0
+  if (t.includes(q)) return 1
+  if (q.length >= 4 && typoDist(q, t.slice(0, q.length)) <= (q.length >= 7 ? 2 : 1)) return 2
+  return -1
+}
+function combo(sel) {
+  if (!sel) return
+  const wrap = document.createElement('div')
+  wrap.className = 'cbx'
+  const input = document.createElement('input')
+  input.type = 'text'
+  input.className = 'cbx-input'
+  input.autocomplete = 'off'
+  input.setAttribute('role', 'combobox')
+  input.setAttribute('aria-autocomplete', 'list')
+  input.setAttribute('aria-expanded', 'false')
+  const list = document.createElement('ul')
+  list.className = 'cbx-list'
+  list.id = sel.id + '-list'
+  list.setAttribute('role', 'listbox')
+  list.hidden = true
+  input.setAttribute('aria-controls', list.id)
+  sel.before(wrap)
+  wrap.append(input, list, sel)
+  // Danh sách dài (hàng nghìn mục) vẫn nhanh: tên bỏ dấu tính sẵn 1 lần, mỗi lần chỉ vẽ tối đa MAX dòng
+  const MAX = 50
+  let items = [], active = -1, all = []
+  const sync = () => { // ô chọn gốc đổi (tải xong dòng xe, khoá/mở) thì cập nhật ô gõ
+    all = [...sel.options].filter((o) => o.value).map((o) => [fold(o.textContent), o])
+    input.placeholder = sel.options[0] ? sel.options[0].textContent : ''
+    input.disabled = sel.disabled
+    if (document.activeElement !== input) input.value = sel.value ? sel.selectedOptions[0].textContent : ''
+  }
+  new MutationObserver(sync).observe(sel, { childList: true, attributes: true, attributeFilter: ['disabled'] })
+  sel.addEventListener('change', sync)
+  sync()
+  const close = () => { list.hidden = true; input.setAttribute('aria-expanded', 'false'); active = -1 }
+  function open() {
+    const q = fold(input.value === (sel.selectedOptions[0] || {}).textContent && sel.value ? '' : input.value)
+    const found = all.map(([t, o]) => [rank(q, t), o]).filter((x) => x[0] >= 0).sort((a, b) => a[0] - b[0]).map((x) => x[1])
+    items = found.slice(0, MAX)
+    list.innerHTML = ''
+    if (!items.length) list.innerHTML = '<li class="cbx-empty">Không có trong danh sách</li>'
+    items.forEach((o, i) => {
+      const li = document.createElement('li')
+      li.id = list.id + '-' + i
+      li.setAttribute('role', 'option')
+      li.textContent = o.textContent
+      if (o.value === sel.value) li.setAttribute('aria-selected', 'true')
+      li.addEventListener('mousedown', (e) => { e.preventDefault(); pick(o) })
+      list.appendChild(li)
+    })
+    if (found.length > MAX) list.insertAdjacentHTML('beforeend', `<li class="cbx-empty">Còn ${found.length - MAX} mục, gõ thêm để lọc</li>`)
+    active = -1
+    list.hidden = false
+    input.setAttribute('aria-expanded', 'true')
+  }
+  function move(i) {
+    if (!items.length) return
+    active = (i + items.length) % items.length
+    list.querySelectorAll('li').forEach((li, k) => li.classList.toggle('is-active', k === active))
+    const li = list.children[active]
+    input.setAttribute('aria-activedescendant', li.id)
+    li.scrollIntoView({ block: 'nearest' })
+  }
+  function pick(o) {
+    const changed = sel.value !== (o ? o.value : '')
+    sel.value = o ? o.value : ''
+    input.value = o ? o.textContent : ''
+    close()
+    if (changed) sel.dispatchEvent(new Event('change', { bubbles: true }))
+  }
+  input.addEventListener('focus', () => { input.select(); open() })
+  input.addEventListener('click', () => list.hidden && open())
+  input.addEventListener('input', open)
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowDown') { e.preventDefault(); list.hidden ? open() : move(active + 1) }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); move(active - 1) }
+    else if (e.key === 'Enter' && !list.hidden) { e.preventDefault(); if (items.length) pick(items[active >= 0 ? active : 0]) }
+    else if (e.key === 'Escape') { close(); sync() }
+  })
+  // Rời ô: gõ đúng tên thì nhận, xoá trắng thì bỏ chọn, gõ dở thì trả lại lựa chọn cũ
+  input.addEventListener('blur', () => {
+    const q = fold(input.value)
+    if (!q) pick(null)
+    else { const o = all.find((x) => x[0] === q); o ? pick(o[1]) : (close(), input.value = '', sync()) }
+  })
+}
+combo(makeSel)
+combo(modelSel)
+
 // Nút "Thêm giỏ" trên thẻ sản phẩm (sản phẩm chỉ có 1 loại)
 document.addEventListener('click', (e) => {
   const b = e.target.closest('[data-add]')
