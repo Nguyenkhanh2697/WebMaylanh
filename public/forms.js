@@ -4,8 +4,19 @@
 // - window.FormCheck.validate(form) / .show(el, msg) / .clear(el)
 // - window.Loader.show(text, sub, delayMs) / .hide()
 ;(() => {
-  // Chặn chụm 2 ngón phóng to trên iPhone (Safari bỏ qua user-scalable=no)
-  document.addEventListener('gesturestart', (e) => e.preventDefault())
+  // Chặn phóng to trên điện thoại. Safari và trình duyệt trong Zalo/Facebook bỏ qua user-scalable=no,
+  // nên chặn thêm bằng JS: chụm 2 ngón (gesture*, touch 2 ngón, touchmove có scale) và chạm đúp nhanh.
+  const stop = (e) => { if (e.cancelable) e.preventDefault() }
+  ;['gesturestart', 'gesturechange', 'gestureend'].forEach((t) => document.addEventListener(t, stop, { passive: false }))
+  document.addEventListener('touchstart', (e) => { if (e.touches.length > 1) stop(e) }, { passive: false })
+  document.addEventListener('touchmove', (e) => { if (e.touches.length > 1 || (e.scale !== undefined && e.scale !== 1)) stop(e) }, { passive: false })
+  // Chạm đúp: chỉ chặn khi 2 lần chạm sát nhau trên phần không bấm được (nút, ô nhập vẫn bấm liên tục bình thường)
+  let lastTap = 0
+  document.addEventListener('touchend', (e) => {
+    const now = Date.now()
+    if (now - lastTap < 300 && !e.target.closest('a,button,input,select,textarea,label,[role=button]')) stop(e)
+    lastTap = now
+  }, { passive: false })
 
   // ---------- Màn hình chờ ----------
   const FAN = '<svg class="ld-fan" viewBox="0 0 120 120" aria-hidden="true">' +
