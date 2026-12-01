@@ -1451,6 +1451,8 @@ body.ad-bare{margin:0;min-height:100vh;background:radial-gradient(circle at 15% 
    máy tính cao theo tỉ lệ ảnh 1920×600 (tối thiểu 440px cho đủ chữ);
    điện thoại hiện đủ ảnh vuông 800×800 ở trên, mờ dần xuống phần chữ */
 .hero-row{min-height:max(440px,min(31.25vw,600px))}
+/* Góp ý 01/12: khoảng trống trên chữ hơi rộng → máy tính thấp lại ~14%, cắt phần nền trống phía trên ảnh (neo ảnh đáy) */
+@media (min-width:721px){.hero-row{min-height:max(440px,min(27vw,520px))}.hero-bg{background-position:right bottom}}
 /* Ảnh máy tính (01/12): cụm sản phẩm thu nhỏ nằm nửa phải, neo phải để màn nhỏ không cắt mất sản phẩm;
    lớp tối chỉ phủ phần chữ rồi nhạt nhanh; bỏ hiệu ứng phóng to khi đổi slide (làm ảnh tràn khung) */
 .hero-bg{background-position:right center;transform:none}
