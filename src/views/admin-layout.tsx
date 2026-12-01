@@ -5,6 +5,7 @@ import type { AppEnv } from '../lib/types'
 import {
   IconDashboard, IconReceipt, IconChat, IconBox, IconSort, IconUpload, IconImage, IconLogout, IconExternal, IconMenu,
 } from './icons'
+import { ZoomLock } from './zoom-lock'
 
 export type AdminActive = 'home' | 'orders' | 'quotes' | 'products' | 'sort' | 'import' | 'images'
 
@@ -32,6 +33,7 @@ export const AdminLayout: FC<Props> = ({ title, sub, active, v, bare, actions, c
     <head>
       <meta charset="utf-8" />
       <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+      <ZoomLock />
       <meta name="robots" content="noindex" />
       <title>{title} – Quản trị DQT</title>
       <link rel="icon" href="/logo-mark.svg" />

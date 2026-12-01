@@ -51,8 +51,19 @@ app.route('/api', api)
 app.route('/admin', admin)
 app.route('/', pub)
 
+// Trang 404 dùng khung chung (có viewport + chặn zoom trên điện thoại)
 app.notFound((c) =>
-  c.html('<meta charset="utf-8"><link rel="stylesheet" href="/style.css"><main class="wrap"><h1>Không tìm thấy trang</h1><p><a href="/">Về trang chủ</a> hoặc <a href="/tim-kiem">tìm phụ tùng</a>.</p></main>', 404),
+  c.req.path.startsWith('/api')
+    ? c.json({ error: 'Không tìm thấy' }, 404)
+    : c.html(
+        <Layout env={c.env} title={`Không tìm thấy trang – ${c.env.SITE_NAME}`} noindex>
+          <div class="empty">
+            <h1>Không tìm thấy trang</h1>
+            <p><a href="/">Về trang chủ</a> hoặc <a href="/tim-kiem">tìm phụ tùng</a>.</p>
+          </div>
+        </Layout>,
+        404,
+      ),
 )
 
 export default app
