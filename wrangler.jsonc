@@ -55,7 +55,8 @@
         "BANK_ID": "VPB",
         "BANK_ACCOUNT": "000000000",
         "BANK_ACCOUNT_NAME": "TEN CHU TAI KHOAN",
-        "HIDE": "search,catalog,posts,pages,cart,vin,quote,admin",
+        // 01/12: mở tìm kiếm + trang sản phẩm giống link khách để test
+        "HIDE": "posts,pages,cart,vin,quote,admin",
         "CHECKOUT_MODE": "quote"
       }
     }
