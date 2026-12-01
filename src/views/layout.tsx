@@ -141,6 +141,14 @@ export const Layout: FC<LayoutProps> = ({ env, title, description, canonical, js
           </div>
           {/* Máy tính luôn mở; điện thoại thu gọn, bấm để mở (public/app.js) */}
           <details class="f-group" open>
+            <summary>Giới thiệu</summary>
+            <div class="f-links">
+              <a href="/gioi-thieu">Về chúng tôi</a>
+              <a href="/gioi-thieu#cach-mua">Cách mua hàng</a>
+              <a href="/gioi-thieu#lien-he">Liên hệ cửa hàng</a>
+            </div>
+          </details>
+          <details class="f-group" open>
             <summary>Danh mục sản phẩm</summary>
             <div class="f-links">
               {[...MAIN_CATEGORIES, 'Phụ kiện khác'].map((c) => <a href={`/tim-kiem?category=${encodeURIComponent(c)}`}>{c}</a>)}

@@ -450,6 +450,7 @@ const STATIC_TITLES: Record<string, string> = {
 const SUPPORT_MENU = ['huong-dan-mua-hang', 'chinh-sach-van-chuyen', 'chinh-sach-bao-hanh', 'chinh-sach-doi-tra', 'chinh-sach-bao-mat', 'dieu-khoan-su-dung']
 pub.get('/trang/:slug', async (c) => {
   const slug = c.req.param('slug')
+  if (slug === 'gioi-thieu') return c.redirect('/gioi-thieu', 301)
   const title = STATIC_TITLES[slug]
   if (!title) return c.notFound()
   const p = await c.env.DB.prepare('SELECT * FROM posts WHERE slug = ?').bind('trang-' + slug).first<Post>()
@@ -473,6 +474,73 @@ pub.get('/trang/:slug', async (c) => {
             {p ? p.body.split(/\n{2,}/).map((para) => <p>{para}</p>) : <p class="muted">Nội dung đang được cửa hàng cập nhật. Cần hỗ trợ ngay, vui lòng gọi <a href={`tel:${c.env.PHONE}`}>{c.env.PHONE}</a> hoặc nhắn Zalo.</p>}
           </div>
         </article>
+      </div>
+    </Layout>,
+  )
+})
+
+// Trang Giới thiệu (bản chốt 27/11): không có trong menu, vào từ cột "Giới thiệu" ở chân trang
+pub.get('/gioi-thieu', async (c) => {
+  const s = await c.env.DB.prepare(
+    "SELECT (SELECT COUNT(DISTINCT slug) FROM products) AS p, (SELECT COUNT(DISTINCT make) FROM fitments WHERE make NOT IN ('Khác', 'Máy công trình')) AS m, (SELECT COUNT(DISTINCT category) FROM products) AS k",
+  ).first<{ p: number; m: number; k: number }>()
+  const stats: [number, string][] = [[s?.p ?? 0, 'sản phẩm'], [s?.m ?? 0, 'hãng xe'], [s?.k ?? 0, 'danh mục']]
+  const promises = [
+    { icon: <IconShield size={18} />, t: 'Sản phẩm chính hãng', d: 'Cam kết chất lượng' },
+    { icon: <IconUser size={18} />, t: 'Tư vấn chuyên nghiệp', d: 'Đúng sản phẩm – đúng xe' },
+    { icon: <IconTruck size={18} />, t: 'Giao hàng toàn quốc', d: 'Nhanh chóng – An toàn' },
+    { icon: <IconBadge size={18} />, t: 'Bảo hành rõ ràng', d: 'Hỗ trợ đổi trả' },
+  ]
+  const steps = [
+    { t: 'Chọn xe của bạn', d: 'Chọn hãng xe, tên xe, đời xe, động cơ trong khung tìm kiếm, hoặc gõ tên, mã phụ tùng.' },
+    { t: 'Kiểm tra đúng mã', d: 'Mỗi phụ tùng ghi rõ xe phù hợp và mã OEM. Chưa chắc, gửi thông tin xe để nhân viên kiểm tra.' },
+    { t: 'Nhận hàng tận nơi', d: 'Đặt hàng qua web, điện thoại hoặc Zalo, cửa hàng giao hàng toàn quốc.' },
+  ]
+  return c.html(
+    <Layout env={c.env} active="about" full title={`Giới thiệu – ${c.env.SITE_NAME}`} canonical="/gioi-thieu"
+      description="DQT – phụ tùng điều hoà ô tô: tìm đúng lốc lạnh, dàn nóng, dàn lạnh theo hãng xe, đời xe và động cơ. Giao hàng toàn quốc.">
+      <section class="about-hero">
+        <div class="wrap">
+          <nav class="crumbs" aria-label="Đường dẫn"><a href="/">Trang chủ</a><span class="crumb-sep">/</span><span aria-current="page">Giới thiệu</span></nav>
+          <h1 class="about-hero-title"><span>Giới thiệu</span><strong>MAYLANHOTO.VN</strong></h1>
+        </div>
+      </section>
+      <div class="wrap about">
+        <section class="about-card">
+          <img src="/banners/banner-m.jpg" alt="Phụ tùng điều hoà ô tô tại DQT" width="800" height="800" loading="lazy" />
+          <div class="about-body">
+            <span class="about-eyebrow">Về chúng tôi</span>
+            <h2 class="about-title">DQT – Phụ tùng điều hòa ô tô</h2>
+            <p>Chúng tôi giúp chủ xe và gara tìm đúng phụ tùng điều hòa theo hãng xe, đời xe và động cơ, không phải đoán mã, hạn chế mua nhầm và đổi trả vì lắp không vừa. Chưa chắc chọn mã nào, cứ gửi thông tin xe, nhân viên sẽ kiểm tra giúp bạn.</p>
+            <div class="about-stats">{stats.map(([n, l]) => <div><b>{n}</b><span>{l}</span></div>)}</div>
+            <ul class="about-promises">
+              {promises.map((p) => <li><span class="ap-icon">{p.icon}</span><span><b>{p.t}</b><small>{p.d}</small></span></li>)}
+            </ul>
+          </div>
+        </section>
+
+        <section id="cach-mua" class="about-steps-wrap">
+          <h2 class="about-h2">Mua phụ tùng tại DQT thế nào?</h2>
+          <ol class="about-steps">
+            {steps.map((st, i) => <li><span class="as-num">{i + 1}</span><b>{st.t}</b><p>{st.d}</p></li>)}
+          </ol>
+        </section>
+
+        <section id="lien-he" class="about-contact">
+          <div>
+            <h2>Liên hệ cửa hàng</h2>
+            <p>Gọi hoặc nhắn Zalo để được tư vấn chọn đúng phụ tùng cho xe của bạn.</p>
+            <a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(c.env.ADDRESS)}`} target="_blank" rel="noopener" class="about-addr">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 21s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12z" /><circle cx="12" cy="9" r="2.5" /></svg>
+              {c.env.ADDRESS}
+            </a>
+          </div>
+          <div class="about-actions">
+            <a href={`tel:${c.env.PHONE}`} class="btn btn-primary"><IconPhone size={16} /> {c.env.PHONE.replace(/^(\d{4})(\d{3})(\d+)$/, '$1 $2 $3')}</a>
+            <a href={`https://zalo.me/${c.env.ZALO}`} target="_blank" rel="noopener" class="btn about-zalo"><IconZalo size={20} /> Chat Zalo</a>
+            <a href="/#tim-theo-xe" class="btn about-find">Tìm phụ tùng ngay <IconArrow size={15} /></a>
+          </div>
+        </section>
       </div>
     </Layout>,
   )

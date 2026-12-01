@@ -9,7 +9,7 @@ const BLOCKED: Record<Feature, RegExp> = {
   search: /^\/tim-kiem(\/|$)|^\/api\/search/,
   catalog: /^\/(danh-muc|san-pham)\//,
   posts: /^\/(kien-thuc|tin-tuc|bai-viet)(\/|$)/,
-  pages: /^\/trang\//,
+  pages: /^\/trang\/|^\/gioi-thieu(\/|$)/,
   cart: /^\/(gio-hang|don-hang)(\/|$)|^\/api\/orders/,
   vin: /^\/tra-vin|^\/api\/vin/,
   quote: /^\/yeu-cau-bao-gia|^\/api\/quote/,

@@ -42,7 +42,7 @@ Biến `HIDE` trong `wrangler.jsonc` điều khiển phần nào được mở (
 
 ## Giao diện
 
-- Màu xanh lá đậm / xanh bạc hà theo mẫu chị Trang duyệt. Menu: Trang chủ, Sản phẩm, Tìm theo xe, Kiến thức hữu ích, Hỗ trợ. Đã bỏ Tin tức, Đại lý, Giới thiệu.
+- Màu xanh lá đậm / xanh bạc hà theo mẫu chị Trang duyệt. Menu: Trang chủ, Sản phẩm, Tìm theo xe, Kiến thức hữu ích, Hỗ trợ. Đã bỏ Tin tức, Đại lý; Giới thiệu không nằm trong menu mà ở cột chân trang (bản chốt 27/11, trang `/gioi-thieu`, ẩn theo mục `pages`).
 - Logo: `public/logo.svg` (đầy đủ), `public/logo-mark.svg` (chỉ chữ DQT) – bản vẽ lại từ ảnh chụp, thay khi khách gửi file gốc.
 - Banner: máy tính 1920×600, điện thoại 800×800, ảnh không chèn chữ.
 
