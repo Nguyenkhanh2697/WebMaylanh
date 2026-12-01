@@ -491,11 +491,6 @@ pub.get('/gioi-thieu', async (c) => {
     { icon: <IconTruck size={18} />, t: 'Giao hàng toàn quốc', d: 'Nhanh chóng – An toàn' },
     { icon: <IconBadge size={18} />, t: 'Bảo hành rõ ràng', d: 'Hỗ trợ đổi trả' },
   ]
-  const steps = [
-    { t: 'Chọn xe của bạn', d: 'Chọn hãng xe, tên xe, đời xe, động cơ trong khung tìm kiếm, hoặc gõ tên, mã phụ tùng.' },
-    { t: 'Kiểm tra đúng mã', d: 'Mỗi phụ tùng ghi rõ xe phù hợp và mã OEM. Chưa chắc, gửi thông tin xe để nhân viên kiểm tra.' },
-    { t: 'Nhận hàng tận nơi', d: 'Đặt hàng qua web, điện thoại hoặc Zalo, cửa hàng giao hàng toàn quốc.' },
-  ]
   return c.html(
     <Layout env={c.env} active="about" full title={`Giới thiệu – ${c.env.SITE_NAME}`} canonical="/gioi-thieu"
       description="DQT – phụ tùng điều hoà ô tô: tìm đúng lốc lạnh, dàn nóng, dàn lạnh theo hãng xe, đời xe và động cơ. Giao hàng toàn quốc.">
@@ -517,13 +512,6 @@ pub.get('/gioi-thieu', async (c) => {
               {promises.map((p) => <li><span class="ap-icon">{p.icon}</span><span><b>{p.t}</b><small>{p.d}</small></span></li>)}
             </ul>
           </div>
-        </section>
-
-        <section id="cach-mua" class="about-steps-wrap">
-          <h2 class="about-h2">Mua phụ tùng tại DQT thế nào?</h2>
-          <ol class="about-steps">
-            {steps.map((st, i) => <li><span class="as-num">{i + 1}</span><b>{st.t}</b><p>{st.d}</p></li>)}
-          </ol>
         </section>
 
         <section id="lien-he" class="about-contact">

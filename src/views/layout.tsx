@@ -146,7 +146,6 @@ export const Layout: FC<LayoutProps> = ({ env, title, description, canonical, js
             <summary>Giới thiệu</summary>
             <div class="f-links">
               <a href="/gioi-thieu">Về chúng tôi</a>
-              <a href="/gioi-thieu#cach-mua">Cách mua hàng</a>
               <a href="/gioi-thieu#lien-he">Liên hệ cửa hàng</a>
             </div>
           </details>
