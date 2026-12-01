@@ -154,17 +154,19 @@ export async function searchProducts(db: D1Database, p: SearchParams) {
 
 // Làm lại chỉ mục tìm kiếm sau khi nhập Excel. "vehicles" chứa hãng + dòng xe để gõ "Ranger" là ra,
 // kèm tên xe viết liền để gõ "dmax", "cx5" vẫn ra "D-Max", "CX-5".
+// FTS5 bỏ dấu thanh nhưng không đổi "đ" thành "d", nên đổi sẵn khi lưu (người dùng gõ "đầu" hay "dau" đều khớp).
+// Cột brand có thêm danh mục để gõ "lốc điều hoà captiva" vẫn ra.
+const noD = (e: string) => `replace(replace(${e}, 'đ', 'd'), 'Đ', 'D')`
 export async function rebuildSearchIndex(db: D1Database) {
   await db.batch([
     db.prepare('DELETE FROM products_fts'),
     db.prepare(`
       INSERT INTO products_fts (rowid, sku, name, codes, brand, vehicles)
-      SELECT p.id, p.sku, p.name,
+      SELECT p.id, ${noD('p.sku')}, ${noD('p.name')},
              COALESCE(p.oem_codes, '') || ' ' || COALESCE(p.equiv_codes, '') || ' ' ||
                upper(replace(replace(replace(COALESCE(p.sku,'') || ' ' || COALESCE(p.oem_codes, '') || ' ' || COALESCE(p.equiv_codes, ''), '-', ''), '.', ''), '/', '')),
-             COALESCE(p.brand, '') || ' ' || COALESCE(p.origin, ''),
-             COALESCE((SELECT group_concat(DISTINCT f.make || ' ' || f.model || ' ' || replace(replace(replace(f.model, '-', ''), ' ', ''), '.', '')) FROM fitments f
-                       WHERE f.group_key = COALESCE(p.vehicle_group, p.sku)), '')
+             ${noD("COALESCE(p.brand, '') || ' ' || COALESCE(p.origin, '') || ' ' || p.category")},
+             ${noD("COALESCE((SELECT group_concat(DISTINCT f.make || ' ' || f.model || ' ' || replace(replace(replace(f.model, '-', ''), ' ', ''), '.', '')) FROM fitments f WHERE f.group_key = COALESCE(p.vehicle_group, p.sku)), '')")}
       FROM products p`),
   ])
 }
