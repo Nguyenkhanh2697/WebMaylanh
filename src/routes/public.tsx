@@ -304,7 +304,7 @@ pub.get('/tim-kiem', async (c) => {
         {result.hits.length ? <ProductGrid hits={result.hits} /> : (
           <div class="empty"><p>Chưa tìm thấy sản phẩm phù hợp.</p><p class="quote-hint">Gửi yêu cầu báo giá, cửa hàng sẽ tìm giúp: <a href="/yeu-cau-bao-gia">Gửi yêu cầu</a></p></div>
         )}
-        {result.hasMore && <p class="center"><a class="btn" href={`/tim-kiem?${next}`}>Xem thêm</a></p>}
+        {result.hasMore && <p class="center more-row"><a class="btn btn-more" data-more href={`/tim-kiem?${next}`}>Xem thêm</a></p>}
       </div>
     </Layout>,
   )

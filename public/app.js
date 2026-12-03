@@ -404,7 +404,7 @@ function startLoading(withSkeleton) {
 document.addEventListener('click', (e) => {
   const a = e.target.closest('a[href]')
   if (!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
-  if (a.target === '_blank' || a.hasAttribute('download')) return
+  if (a.target === '_blank' || a.hasAttribute('download') || a.hasAttribute('data-more')) return
   if (a.closest('.drawer')) setDrawer(false)
   const url = new URL(a.href, location.href)
   if (url.origin !== location.origin) return
@@ -578,4 +578,29 @@ document.addEventListener('click', (e) => {
   b.classList.add('added')
   toast('Đã thêm vào giỏ hàng')
   setTimeout(() => b.classList.remove('added'), 1200)
+})
+
+// "Xem thêm" ở danh sách sản phẩm: nạp trang tiếp nối vào cuối danh sách, nút hiện quạt quay khi đang tải (góp ý 03/12)
+document.addEventListener('click', async (e) => {
+  const a = e.target.closest('[data-more]')
+  if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return
+  e.preventDefault()
+  if (a.classList.contains('is-loading')) return
+  a.classList.add('is-loading')
+  a.setAttribute('aria-busy', 'true')
+  a.innerHTML = (window.Loader?.FAN || '') + '<span>Đang tải…</span>'
+  try {
+    const res = await fetch(a.href)
+    if (!res.ok) throw new Error()
+    const doc = new DOMParser().parseFromString(await res.text(), 'text/html')
+    const grid = a.closest('.list-card')?.querySelector('.pgrid')
+    const more = doc.querySelectorAll('.pgrid > *')
+    if (!grid || !more.length) throw new Error()
+    more.forEach((n) => n.classList.add('is-new'))
+    grid.append(...more)
+    const nextRow = doc.querySelector('.more-row')
+    nextRow ? a.closest('.more-row').replaceWith(nextRow) : a.closest('.more-row').remove()
+  } catch {
+    location.href = a.href
+  }
 })

@@ -48,6 +48,7 @@
       document.documentElement.classList.remove('is-busy')
     },
   }
+  Loader.FAN = FAN
   window.Loader = Loader
   // Quay lại bằng nút Back: tắt màn hình chờ còn sót
   window.addEventListener('pageshow', () => Loader.hide())
