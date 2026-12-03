@@ -29,10 +29,10 @@ export function formatVnd(n: number | null | undefined): string {
   return n.toLocaleString('vi-VN') + ' đ'
 }
 
-// Nhãn nút chọn loại trên trang sản phẩm: "Denso – Nhật Bản · 12V"
-export function variantLabel(p: { brand: string | null; origin: string | null; voltage: string | null }): string {
+// Nhãn loại (giỏ hàng, đơn hàng): "Lỗ xuôi · Denso – Nhật Bản · 12V"
+export function variantLabel(p: { brand: string | null; origin: string | null; voltage: string | null; style?: string | null }): string {
   const main = [p.brand, p.origin].filter(Boolean).join(' – ')
-  return [main, p.voltage].filter(Boolean).join(' · ') || 'Mặc định'
+  return [p.style, main, p.voltage].filter(Boolean).join(' · ') || 'Mặc định'
 }
 
 // Mã phụ tùng viết liền để tìm "976061R000" vẫn ra "97606-1R000"

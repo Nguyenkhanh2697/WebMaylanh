@@ -119,7 +119,7 @@ admin.get('/san-pham', async (c) => {
   if (q) { where.push('(sku LIKE ?1 OR name LIKE ?1 OR oem_codes LIKE ?1)'); binds.push(`%${q}%`) }
   if (filter) where.push(filter.where)
   const sql = `SELECT * FROM products ${where.length ? 'WHERE ' + where.join(' AND ') : ''} ORDER BY ${q ? 'name' : 'updated_at DESC'} LIMIT 200`
-  const { results } = await c.env.DB.prepare(sql).bind(...binds).all<{ id: number; sku: string; name: string; category: string; brand: string; origin: string; voltage: string; price: number | null; status: string; slug: string; images: string }>()
+  const { results } = await c.env.DB.prepare(sql).bind(...binds).all<{ id: number; sku: string; name: string; category: string; brand: string; origin: string; voltage: string; style: string; price: number | null; status: string; slug: string; images: string }>()
   const qs = (k: string) => `/admin/san-pham?${new URLSearchParams({ ...(q ? { q } : {}), ...(k ? { loc: k } : {}) })}`
   return c.html(
     <AdminLayout title="Sản phẩm" sub="Thêm, sửa hàng loạt bằng Nhập Excel theo file mẫu. Bấm tên để xem trên web." active="products" v={c.var}
@@ -147,7 +147,7 @@ admin.get('/san-pham', async (c) => {
                 <tr>
                   <td data-label="Mã" class="ad-code">{p.sku}</td>
                   <td data-label="Tên"><a href={`/san-pham/${p.slug}`} target="_blank">{p.name}</a><small class="ad-muted">{p.category}{p.images === '[]' ? ' · chưa có ảnh' : ''}</small></td>
-                  <td data-label="Loại">{[p.brand, p.origin, p.voltage].filter(Boolean).join(' · ') || '—'}</td>
+                  <td data-label="Loại">{[p.style, p.brand, p.origin, p.voltage].filter(Boolean).join(' · ') || '—'}</td>
                   <td data-label="Giá" class="ad-num">{p.price == null ? <span class="ad-muted">Liên hệ</span> : formatVnd(p.price)}</td>
                   <td data-label="Tình trạng"><span class={'ad-pill ' + (p.status === 'Hết hàng' ? 'mute' : 'good')}>{p.status}</span></td>
                 </tr>

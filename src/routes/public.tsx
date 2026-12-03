@@ -560,6 +560,7 @@ pub.get('/san-pham/:slug', async (c) => {
     brand: v.brand || '',
     origin: v.origin || '',
     voltage: v.voltage || '',
+    style: v.style || '',
     price: v.price,
     priceText: formatVnd(v.price),
     status: v.status,
@@ -585,8 +586,8 @@ pub.get('/san-pham/:slug', async (c) => {
         availability: v.status === 'Còn hàng' ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
       })),
   }
-  // Chọn loại theo 3 nhóm riêng (góp ý 26/11): Nhà sản xuất · Xuất xứ · Điện áp; nhóm nào không có dữ liệu thì ẩn (vd. điện áp)
-  const pickGroups = (([['brand', 'Nhà sản xuất'], ['origin', 'Xuất xứ'], ['voltage', 'Điện áp']] as const)
+  // Chọn loại theo nhóm riêng (góp ý 26/11, thêm Kiểu / Kích cỡ 03/12): nhóm nào không có dữ liệu thì ẩn (vd. điện áp)
+  const pickGroups = (([['style', 'Kiểu / Kích cỡ'], ['brand', 'Nhà sản xuất'], ['origin', 'Xuất xứ'], ['voltage', 'Điện áp']] as const)
     .map(([key, title]) => ({ key, title, values: [...new Set(data.map((d) => d[key]).filter(Boolean))] }))
     .filter((g) => g.values.length > 0))
   const vehicles = [...new Set(fits.map((f) => `${f.make} ${f.model}`))].slice(0, 6).join(', ')

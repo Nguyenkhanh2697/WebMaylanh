@@ -10,6 +10,7 @@ export type ProductRow = {
   brand?: string
   origin?: string
   voltage?: string
+  style?: string
   oem_codes?: string
   equiv_codes?: string
   price?: string | number
@@ -76,17 +77,17 @@ export async function importProducts(db: D1Database, rows: ProductRow[]) {
     const images = JSON.stringify(splitList(r.images).map(imageKey))
     stmts.push(
       db.prepare(
-        `INSERT INTO products (sku, name, slug, category, vehicle_group, brand, origin, voltage, oem_codes, equiv_codes, price, status, images, description, updated_at)
-         VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?, datetime('now'))
+        `INSERT INTO products (sku, name, slug, category, vehicle_group, brand, origin, voltage, style, oem_codes, equiv_codes, price, status, images, description, updated_at)
+         VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?, datetime('now'))
          ON CONFLICT(sku) DO UPDATE SET
            name=excluded.name, slug=excluded.slug, category=excluded.category, vehicle_group=excluded.vehicle_group,
-           brand=excluded.brand, origin=excluded.origin, voltage=excluded.voltage, oem_codes=excluded.oem_codes,
+           brand=excluded.brand, origin=excluded.origin, voltage=excluded.voltage, style=excluded.style, oem_codes=excluded.oem_codes,
            equiv_codes=excluded.equiv_codes, price=excluded.price, status=excluded.status,
            images=CASE WHEN excluded.images = '[]' THEN products.images ELSE excluded.images END,
            description=excluded.description, updated_at=datetime('now')`,
       ).bind(
         sku, name, slugify(name), category, s(r.vehicle_group) || null, s(r.brand) || null, s(r.origin) || null,
-        s(r.voltage) || null, s(r.oem_codes) || null, s(r.equiv_codes) || null, price, status, images,
+        s(r.voltage) || null, s(r.style) || null, s(r.oem_codes) || null, s(r.equiv_codes) || null, price, status, images,
         s(r.description) || null,
       ),
     )

@@ -66,10 +66,10 @@ api.post('/orders', async (c) => {
 
   const ph = items.map(() => '?').join(',')
   const { results: products } = await c.env.DB.prepare(
-    `SELECT id, sku, name, brand, origin, voltage, price, status FROM products WHERE id IN (${ph})`,
+    `SELECT id, sku, name, brand, origin, voltage, style, price, status FROM products WHERE id IN (${ph})`,
   )
     .bind(...items.map((i) => i.id))
-    .all<{ id: number; sku: string; name: string; brand: string | null; origin: string | null; voltage: string | null; price: number | null; status: string }>()
+    .all<{ id: number; sku: string; name: string; brand: string | null; origin: string | null; voltage: string | null; style: string | null; price: number | null; status: string }>()
 
   const lines = items.map((i) => ({ i, p: products.find((p) => p.id === i.id) }))
   const bad = lines.find((l) => !l.p || l.p.price == null || l.p.status === 'Hết hàng')

@@ -222,7 +222,7 @@ if (product) {
     })
     document.querySelectorAll('[data-sel]').forEach((el) => (el.textContent = v[el.dataset.sel] || '—'))
   }
-  const GROUPS = ['brand', 'origin', 'voltage']
+  const GROUPS = ['style', 'brand', 'origin', 'voltage']
   // Bấm 1 giá trị: lấy loại có giá trị đó và giữ được nhiều lựa chọn khác nhất
   document.querySelectorAll('.variant-btn').forEach((b) => b.addEventListener('click', () => {
     const g = b.dataset.group, val = b.dataset.value, cur = variants[current]

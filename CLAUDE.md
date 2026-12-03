@@ -35,7 +35,7 @@ Biến `HIDE` trong `wrangler.jsonc` điều khiển phần nào được mở (
 
 ## Quy tắc dữ liệu
 
-- Excel mẫu 3 sheet: **Sản phẩm**, **Xe phù hợp**, **Mã khung**. Mỗi dòng Sản phẩm = 1 mã riêng; các dòng **cùng Tên sản phẩm** gộp 1 trang, khách chọn loại theo Thương hiệu – Xuất xứ – Điện áp.
+- Excel mẫu 3 sheet: **Sản phẩm**, **Xe phù hợp**, **Mã khung**. Mỗi dòng Sản phẩm = 1 mã riêng; các dòng **cùng Tên sản phẩm** gộp 1 trang, khách chọn loại theo Kiểu / Kích cỡ – Thương hiệu – Xuất xứ – Điện áp (cột Kiểu / Kích cỡ thêm 03/12, cột `style`, migration 0005; vd. phin lỗ xuôi/ngược, dàn lạnh 4 cỡ).
 - Xe phù hợp nhập theo Mã nhóm xe; đời xe theo khoảng (chọn 2014 ra hàng lắp 2012–2017).
 - Giá trống = "Liên hệ", không đặt online. Giá đơn hàng luôn lấy lại từ cơ sở dữ liệu.
 - Số khung: WMI 3 ký tự, VDS 6 ký tự (hoặc 5 + `*`), năm ở ký tự 10; số khung ngắn tra theo phần đầu khớp dài nhất (`src/lib/vin.ts`).

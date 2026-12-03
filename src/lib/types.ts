@@ -31,6 +31,7 @@ export type Product = {
   brand: string | null
   origin: string | null
   voltage: string | null
+  style: string | null
   oem_codes: string | null
   equiv_codes: string | null
   price: number | null

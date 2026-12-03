@@ -7,6 +7,7 @@ const PRODUCT_COLS = {
   'Thương hiệu': 'brand',
   'Xuất xứ': 'origin',
   'Điện áp': 'voltage',
+  'Kiểu / Kích cỡ': 'style',
   'Mã OEM (chính hãng)': 'oem_codes',
   'Mã tương đương': 'equiv_codes',
   'Giá bán (đ)': 'price',
