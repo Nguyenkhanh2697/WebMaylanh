@@ -82,7 +82,7 @@ img{max-width:100%}
 .sp-filter-head{display:flex;justify-content:space-between;gap:8px;font-size:12px;margin-bottom:8px;flex-wrap:wrap}
 .sp-filter-head b{display:inline-flex;align-items:center;gap:6px;text-transform:uppercase;color:var(--navy-dd)}
 .sp-filter-head span{color:var(--muted)}
-.sp-filter-row{display:grid;grid-template-columns:repeat(5,minmax(0,1fr)) auto;gap:8px;align-items:end}
+.sp-filter-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr) minmax(0,.75fr) minmax(0,.75fr) minmax(0,1fr) auto;gap:8px;align-items:end} /* góp ý 03/12: Tên xe rộng, Đời + Động cơ hẹp */
 .sp-filter-row label{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:600;color:var(--navy-dd)}
 .sp-filter-row label span{display:inline-flex;align-items:center;gap:4px}
 .sp-filter-row label svg{color:var(--blue)}

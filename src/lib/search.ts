@@ -114,6 +114,12 @@ export async function searchProducts(db: D1Database, p: SearchParams) {
   }
 
   const whereSql = where.length ? 'WHERE ' + where.join(' AND ') : ''
+  // Dòng xe hiện trên thẻ: khách đang lọc xe nào thì ưu tiên xe đó (góp ý 05/12), không thì lấy xe nhập đầu tiên
+  const fitOrder: string[] = []
+  const fitBinds: unknown[] = []
+  if (p.make) { fitOrder.push('(make = ?) DESC'); fitBinds.push(p.make) }
+  if (p.model) { fitOrder.push('(model = ?) DESC'); fitBinds.push(p.model) }
+  if (p.year) { fitOrder.push('(year_from <= ? AND (year_to IS NULL OR year_to >= ?)) DESC'); fitBinds.push(p.year, p.year) }
   const page = Math.max(1, p.page || 1)
 
   const sql = `
@@ -139,13 +145,13 @@ export async function searchProducts(db: D1Database, p: SearchParams) {
            (SELECT json_extract(p2.images, '$[0]') FROM products p2 WHERE p2.slug = h.slug AND p2.images != '[]' LIMIT 1) AS image,
            f.make AS fit_make, f.model AS fit_model, f.year_from AS fit_from, f.year_to AS fit_to, f.engine AS fit_engine, f.fuel AS fit_fuel
     FROM hits h
-    LEFT JOIN fitments f ON f.id = (SELECT id FROM fitments WHERE group_key = h.grp ORDER BY id LIMIT 1)
+    LEFT JOIN fitments f ON f.id = (SELECT id FROM fitments WHERE group_key = h.grp ORDER BY ${fitOrder.map((o) => o + ', ').join('')}id LIMIT 1)
     ORDER BY (h.ord IS NULL), h.ord, h.in_stock DESC, h.name`
 
   const countSql = `SELECT COUNT(DISTINCT p.slug) AS n FROM products p ${whereSql}`
 
   const [{ results }, cnt] = await Promise.all([
-    db.prepare(sql).bind(...binds).all<SearchHit>(),
+    db.prepare(sql).bind(...binds, ...fitBinds).all<SearchHit>(),
     db.prepare(countSql).bind(...binds).first<{ n: number }>(),
   ])
   const hasMore = results.length > PAGE_SIZE
