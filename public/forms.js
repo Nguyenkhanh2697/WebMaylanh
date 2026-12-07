@@ -53,6 +53,23 @@
   // Quay lại bằng nút Back: tắt màn hình chờ còn sót
   window.addEventListener('pageshow', () => Loader.hide())
 
+  // Trang quản trị: thông báo thành công (Đã lưu, Đã đổi quyền…) tự ẩn sau 3 giây, bỏ ?m= / ?ok= trên link để tải lại không hiện lại (07/12)
+  const autoHide = () => {
+    if (!document.body.classList.contains('admin')) return
+    const box = document.querySelectorAll('.notice-ok, .ad-alert.good, .ad-alert:not(.bad)')
+    if (!box.length) return
+    const u = new URL(location.href)
+    if (u.searchParams.has('m') || u.searchParams.has('ok')) { u.searchParams.delete('m'); u.searchParams.delete('ok'); history.replaceState(null, '', u.pathname + u.search + u.hash) }
+    box.forEach((el) => setTimeout(() => {
+      el.style.transition = 'opacity .4s, transform .4s, margin .4s, padding .4s, max-height .4s'
+      el.style.maxHeight = el.offsetHeight + 'px'
+      el.style.overflow = 'hidden'
+      requestAnimationFrame(() => { el.style.opacity = '0'; el.style.transform = 'translateY(-6px)'; el.style.maxHeight = '0'; el.style.marginBottom = '0'; el.style.paddingTop = '0'; el.style.paddingBottom = '0' })
+      setTimeout(() => el.remove(), 450)
+    }, 3000))
+  }
+  document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', autoHide) : autoHide()
+
   // ---------- Kiểm tra từng ô ----------
   const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1)
   function labelOf(el) {

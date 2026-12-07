@@ -276,8 +276,11 @@ const StatusForm: FC<{ action: string; list: StatusDef[]; cur: string; kind: Kin
       </div>
     </fieldset>
     <label class="wk-note-lbl" for="wk-note">Ghi chú <small>(khách không thấy, lưu vào lịch sử)</small></label>
-    <div class="wk-quick">{QUICK_NOTES[kind].map((t) => <button type="button" class="js-quick">{t}</button>)}</div>
-    <textarea id="wk-note" name="note" rows={3} maxlength={1000} placeholder="Ví dụ: Khách hẹn 3h chiều qua lấy, đã báo giá 1.250.000đ…"></textarea>
+    {/* Ô ghi chú gọn (07/12): ô nhập + dải ghi chú nhanh chung một khung */}
+    <div class="wk-note-box">
+      <textarea id="wk-note" name="note" rows={3} maxlength={1000} placeholder="Ví dụ: Khách hẹn 3h chiều qua lấy, đã báo giá 1.250.000đ…"></textarea>
+      <div class="wk-quick"><span class="wk-quick-lbl">Ghi nhanh</span>{QUICK_NOTES[kind].map((t) => <button type="button" class="js-quick">{t}</button>)}</div>
+    </div>
     <button class="ad-btn ad-btn-primary wk-save">Lưu cập nhật</button>
   </form>
 )

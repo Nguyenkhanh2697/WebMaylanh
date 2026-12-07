@@ -1247,7 +1247,7 @@ body.ad-bare{margin:0;min-height:100vh;background:radial-gradient(circle at 15% 
 .wk-time small{color:var(--ad-muted);font-size:12px;margin-top:1px!important}
 .wk-time .wk-late{color:#b42318;font-weight:700}
 /* Ô chọn trạng thái có màu */
-.wk-status{appearance:none;-webkit-appearance:none;padding:7px 30px 7px 12px;border-radius:999px;border:1.5px solid transparent;font:inherit;font-size:13px;font-weight:700;cursor:pointer;background-repeat:no-repeat;background-position:right 10px center;background-size:10px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23556' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E");transition:box-shadow .15s}
+.wk-status{appearance:none;-webkit-appearance:none;padding:7px 38px 7px 14px;border-radius:999px;border:1.5px solid transparent;font:inherit;font-size:13px;font-weight:700;cursor:pointer;background-repeat:no-repeat;background-position:right 14px center;background-size:10px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23556' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E");transition:box-shadow .15s}
 .wk-status:hover{box-shadow:0 0 0 3px rgba(46,125,79,.12)}
 .wk-status:focus{outline:0;border-color:currentColor}
 .wk-status:disabled{cursor:progress}
@@ -1479,3 +1479,22 @@ body.ad-bare{margin:0;min-height:100vh;background:radial-gradient(circle at 15% 
 .acc-roles{list-style:none;margin:0;padding:12px 18px 14px;border-top:1px solid var(--ad-line);display:grid;gap:4px;font-size:13px;color:var(--ad-muted)}
 .acc-roles b{color:var(--navy-dd)}
 .acc-forms select{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;font:inherit;background:#fff}
+
+/* 07/12: ô chọn (dropdown) trong quản trị đồng bộ: mũi tên riêng cách mép phải, cao bằng ô nhập */
+body.admin select:not(.wk-status){appearance:none;-webkit-appearance:none;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%232e7d4f' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 16px center;padding-right:46px;cursor:pointer;color:var(--text);line-height:1.3}
+body.admin .f-row select{height:46px;padding-top:0;padding-bottom:0}
+body.admin .acc-role select{height:36px;min-width:148px;padding:0 42px 0 14px;border:1.5px solid var(--ad-line);border-radius:10px;font-size:14px;font-weight:600;background-position:right 15px center;transition:border-color .2s,box-shadow .2s}
+body.admin .acc-role select:hover{border-color:#b9d3c2}
+body.admin .acc-role select:focus{outline:0;border-color:var(--ad-green2);box-shadow:0 0 0 3px rgba(46,125,79,.14)}
+.acc-list td{height:58px}
+/* 07/12: ô ghi chú nội bộ gọn: 1 khung, ô nhập không viền riêng, ghi nhanh là nút tròn nhẹ có dấu + */
+.wk-note-box{border:1.5px solid var(--ad-line);border-radius:12px;background:#fff;overflow:hidden;transition:border-color .2s,box-shadow .2s}
+.wk-note-box:focus-within{border-color:var(--ad-green2);box-shadow:0 0 0 3px rgba(46,125,79,.12)}
+.wk-sform .wk-note-box textarea{display:block;border:0;border-radius:0;box-shadow:none;padding:12px 14px;min-height:84px;resize:none;font-size:14px;line-height:1.5;background:transparent}
+.wk-sform .wk-note-box textarea:focus{box-shadow:none}
+.wk-sform .wk-note-box textarea::placeholder{color:#9aa8a0}
+.wk-note-box .wk-quick{margin:0;padding:10px 12px;gap:6px;align-items:center;background:#f6faf7;border-top:1px solid var(--ad-line)}
+.wk-quick-lbl{font-size:12px;font-weight:700;color:var(--ad-muted);margin-right:2px}
+.wk-note-box .wk-quick button{display:inline-flex;align-items:center;gap:4px;padding:5px 11px;border:1px solid #d6e6dc;border-radius:999px;background:#fff;font-size:12.5px;color:#34463b;transition:border-color .15s,color .15s,background .15s}
+.wk-note-box .wk-quick button::before{content:"+";font-weight:800;color:var(--ad-green2)}
+.wk-note-box .wk-quick button:hover{border-color:var(--ad-green2);color:var(--ad-green);background:#f2f9f4}
