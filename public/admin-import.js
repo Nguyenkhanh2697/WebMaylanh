@@ -41,7 +41,7 @@ function readSheet(wb, name, cols) {
     const o = { row: headerIdx + i + 2 }
     header.forEach((k, j) => { if (k) o[k] = r[j] })
     return o
-  })
+  }).filter((o) => Object.keys(o).some((k) => k !== 'row' && String(o[k]).trim() !== '')) // bỏ dòng trống (Sheet có sẵn công thức kiểm tra tới dòng 5000)
 }
 
 async function post(url, rows) {
@@ -50,17 +50,40 @@ async function post(url, rows) {
   return res.json()
 }
 
-document.getElementById('xlsx-import').addEventListener('click', async () => {
+// Nhập từ Google Sheet: máy chủ tải Sheet về dạng .xlsx rồi đọc như file
+const sheetInput = document.getElementById('sheet-url')
+const saved = localStorage.getItem('sheet-url')
+if (saved) sheetInput.value = saved
+document.getElementById('sheet-import').addEventListener('click', () => {
+  const url = sheetInput.value.trim()
+  if (!/docs\.google\.com\/spreadsheets\/d\//.test(url)) { FormCheck.show(sheetInput, 'Dán link Google Sheet dạng https://docs.google.com/spreadsheets/d/…'); sheetInput.focus(); return }
+  FormCheck.clear(sheetInput)
+  localStorage.setItem('sheet-url', url)
+  runImport(async () => {
+    Loader.show('Đang đọc Google Sheet…', 'Đừng tắt trang trong lúc nhập')
+    const res = await fetch('/admin/api/sheet', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ url }) })
+    if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || res.statusText)
+    say('Đã đọc Google Sheet')
+    return res.arrayBuffer()
+  })
+})
+
+// Nhập từ file .xlsx trên máy
+document.getElementById('xlsx-import').addEventListener('click', () => {
   const input = document.getElementById('xlsx-file')
   const file = input.files[0]
   if (!file) { input.required = true; FormCheck.validate(input.parentElement); return }
   if (!/\.xlsx$/i.test(file.name)) { FormCheck.show(input, 'File phải là Excel đuôi .xlsx (tải file mẫu, điền rồi lưu lại).'); return }
   FormCheck.clear(input)
+  runImport(() => file.arrayBuffer())
+})
+
+async function runImport(getData) {
   Loader.show('Đang nhập dữ liệu…', 'Đừng tắt trang trong lúc nhập')
   const skip = document.getElementById('skip-examples').checked
   log.textContent = ''
   try {
-    const wb = XLSX.read(await file.arrayBuffer())
+    const wb = XLSX.read(await getData())
     let products = readSheet(wb, 'Sản phẩm', PRODUCT_COLS)
     let fitments = readSheet(wb, 'Xe phù hợp', FITMENT_COLS)
     if (skip) {
@@ -102,7 +125,7 @@ document.getElementById('xlsx-import').addEventListener('click', async () => {
     say('✓ Đã cập nhật chỉ mục tìm kiếm')
 
     if (errors.length) {
-      say(`\n${errors.length} dòng lỗi (đã bỏ qua, sửa trong Excel rồi nhập lại):`)
+      say(`\n${errors.length} dòng lỗi (đã bỏ qua, sửa trong Sheet rồi bấm nhập lại):`)
       errors.forEach((e) => say(`  ${e.row ? 'Dòng ' + e.row + ': ' : ''}${e.message}`))
     } else say('\nKhông có lỗi.')
   } catch (e) {
@@ -110,4 +133,4 @@ document.getElementById('xlsx-import').addEventListener('click', async () => {
   } finally {
     Loader.hide()
   }
-})
+}

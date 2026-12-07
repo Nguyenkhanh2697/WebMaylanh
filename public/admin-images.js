@@ -1,6 +1,6 @@
 // Nén ảnh sang WebP ngay trên trình duyệt (cạnh dài tối đa 1200px) rồi tải lên R2
 const imgLog = document.getElementById('img-log')
-const sayImg = (t) => { imgLog.textContent += t + '\n' }
+const sayImg = (t) => { if (imgLog) imgLog.textContent += t + '\n' }
 
 function toKey(filename) {
   const base = filename.replace(/\.[^.]+$/, '')
@@ -16,7 +16,8 @@ async function compress(file, max = 1200, quality = 0.82) {
   return canvas.convertToBlob({ type: 'image/webp', quality })
 }
 
-document.getElementById('img-upload').addEventListener('click', async () => {
+// Trang Bài viết cũng nạp file này để dùng chung compress/toKey (không có nút #img-upload)
+document.getElementById('img-upload')?.addEventListener('click', async () => {
   const input = document.getElementById('img-files')
   const files = [...input.files]
   if (!files.length) { input.required = true; FormCheck.validate(input.parentElement); return }

@@ -11,6 +11,7 @@ import { IconImage, IconUpload } from '../views/icons'
 import { Dashboard, loadDashboard } from '../views/admin-dashboard'
 import { work } from './admin-work'
 import { accounts } from './admin-accounts'
+import { posts } from './admin-posts'
 import { canOpen, roleOf } from '../lib/roles'
 
 export const admin = new Hono<AppEnv>()
@@ -115,6 +116,8 @@ admin.get('/', async (c) => {
 admin.route('/', work)
 // Tài khoản quản trị: xem src/routes/admin-accounts.tsx
 admin.route('/', accounts)
+// Bài viết Kiến thức: xem src/routes/admin-posts.tsx
+admin.route('/', posts)
 
 // Bộ lọc nhanh danh sách sản phẩm (bấm từ ô số liệu ở trang Tổng quan)
 const PRODUCT_FILTERS: Record<string, { label: string; where: string }> = {
@@ -219,29 +222,39 @@ admin.post('/sap-xep', async (c) => {
   return c.redirect('/admin/sap-xep?ok=1')
 })
 
-// Nhập dữ liệu (07/12): gộp Nhập Excel + Tải ảnh thành 1 trang 2 bước. Link cũ /nhap-excel, /anh chuyển về đây.
+// Nhập dữ liệu (07/12): gộp Nhập Excel + Tải ảnh thành 1 trang 2 bước; bước 1 đọc thẳng Google Sheet (SHEET_URL) hoặc file .xlsx. Link cũ /nhap-excel, /anh chuyển về đây.
 admin.get('/nhap-du-lieu', (c) =>
   c.html(
-    <AdminLayout title="Nhập dữ liệu" sub="Đưa sản phẩm lên web theo 2 bước: nhập file Excel trước, tải ảnh sau." active="import" v={c.var}>
+    <AdminLayout title="Nhập dữ liệu" sub="Đưa sản phẩm lên web theo 2 bước: nhập từ Google Sheet trước, tải ảnh sau." active="import" v={c.var}>
       <div class="imp-steps">
         <section class="ad-card imp-card" id="excel">
-          <div class="imp-head"><span class="imp-num">1</span><div><h2>Nhập sản phẩm bằng Excel</h2><p>Thêm mới hoặc cập nhật sản phẩm và xe phù hợp.</p></div></div>
+          <div class="imp-head"><span class="imp-num">1</span><div><h2>Nhập sản phẩm từ Google Sheet</h2><p>Điền vào file Google Sheet mẫu như mọi khi, xong bấm nút là web tự cập nhật.</p></div></div>
           <ul class="imp-rules">
-            <li>Dùng đúng file mẫu, 2 sheet <b>Sản phẩm</b> và <b>Xe phù hợp</b>.</li>
+            <li>Đọc 2 sheet <b>Sản phẩm</b> và <b>Xe phù hợp</b>, đúng cột như file mẫu.</li>
             <li>Trùng mã sản phẩm thì cập nhật, mã mới thì thêm.</li>
-            <li>Dòng nào lỗi sẽ báo rõ số dòng để sửa.</li>
+            <li>Dòng nào lỗi sẽ báo rõ số dòng để sửa trong Sheet.</li>
           </ul>
-          <label class="imp-drop"><IconUpload size={26} /><b>Chọn file Excel</b><small data-empty="Chỉ nhận file .xlsx">Chỉ nhận file .xlsx</small>
-            <input type="file" id="xlsx-file" accept=".xlsx" data-label="file Excel (.xlsx) theo mẫu" />
+          <label class="f-row imp-link"><span>Link Google Sheet</span>
+            <input id="sheet-url" type="url" value={c.env.SHEET_URL || ''} placeholder="https://docs.google.com/spreadsheets/d/…" data-label="link Google Sheet" />
           </label>
+          <div class="imp-actions">
+            {c.env.SHEET_URL && <a class="btn btn-ghost" id="sheet-open" href={c.env.SHEET_URL} target="_blank" rel="noopener">Mở Sheet</a>}
+            <button class="btn btn-primary" id="sheet-import">Nhập từ Google Sheet</button>
+          </div>
           <label class="imp-check"><input type="checkbox" id="skip-examples" checked /><span>Bỏ qua dòng ví dụ (cột Mô tả có chữ "VÍ DỤ")</span></label>
-          <button class="btn btn-primary" id="xlsx-import">Nhập dữ liệu</button>
+          <details class="imp-alt">
+            <summary>Hoặc chọn file Excel (.xlsx) trên máy</summary>
+            <label class="imp-drop"><IconUpload size={26} /><b>Chọn file Excel</b><small data-empty="Chỉ nhận file .xlsx">Chỉ nhận file .xlsx</small>
+              <input type="file" id="xlsx-file" accept=".xlsx" data-label="file Excel (.xlsx) theo mẫu" />
+            </label>
+            <button class="btn btn-primary" id="xlsx-import">Nhập từ file</button>
+          </details>
           <pre id="import-log" class="log"></pre>
         </section>
         <section class="ad-card imp-card" id="anh">
           <div class="imp-head"><span class="imp-num">2</span><div><h2>Tải ảnh sản phẩm</h2><p>Ảnh tự gắn vào sản phẩm theo tên file.</p></div></div>
           <ul class="imp-rules">
-            <li>Tên file ảnh trùng cột <b>Tên file ảnh</b> trong Excel.</li>
+            <li>Tên file ảnh trùng cột <b>Tên file ảnh</b> trong Sheet.</li>
             <li>Chọn nhiều ảnh cùng lúc được.</li>
             <li>Ảnh tự nén nhẹ trước khi tải lên.</li>
           </ul>
@@ -261,6 +274,17 @@ admin.get('/nhap-du-lieu', (c) =>
 )
 admin.get('/nhap-excel', (c) => c.redirect('/admin/nhap-du-lieu', 301))
 admin.get('/anh', (c) => c.redirect('/admin/nhap-du-lieu#anh', 301))
+
+// Tải Google Sheet về dạng .xlsx giúp trình duyệt (Google chặn trình duyệt đọc trực tiếp). Chỉ nhận link docs.google.com/spreadsheets.
+admin.post('/api/sheet', async (c) => {
+  const { url } = await c.req.json<{ url: string }>()
+  const id = /docs\.google\.com\/spreadsheets\/d\/([\w-]{20,})/.exec(String(url || ''))?.[1]
+  if (!id) return c.json({ error: 'Link chưa đúng. Dán link Google Sheet dạng https://docs.google.com/spreadsheets/d/…' }, 400)
+  const res = await fetch(`https://docs.google.com/spreadsheets/d/${id}/export?format=xlsx`, { redirect: 'follow' })
+  const type = res.headers.get('content-type') || ''
+  if (!res.ok || !type.includes('spreadsheet')) return c.json({ error: 'Không đọc được Sheet. Mở Sheet → Chia sẻ → "Bất kỳ ai có đường liên kết" → Người xem, rồi thử lại.' }, 400)
+  return new Response(res.body, { headers: { 'Content-Type': type } })
+})
 
 admin.post('/api/import/products', async (c) => {
   const { rows } = await c.req.json<{ rows: ProductRow[] }>()

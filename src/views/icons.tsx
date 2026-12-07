@@ -161,6 +161,9 @@ export const IconBox: FC<P> = (p) => (
 export const IconSort: FC<P> = (p) => (
   <S {...p}><path d="M7 4v16M3.5 7.5 7 4l3.5 3.5M17 20V4M13.5 16.5 17 20l3.5-3.5" /></S>
 )
+export const IconPen: FC<P> = (p) => (
+  <S {...p}><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4zM13.5 6.5l4 4" /></S>
+)
 export const IconUpload: FC<P> = (p) => (
   <S {...p}><path d="M12 16V4M7.5 8.5 12 4l4.5 4.5M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3" /></S>
 )

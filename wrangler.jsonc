@@ -35,7 +35,9 @@
     // 07/12: mở bài viết, trang chính sách, báo giá, quản trị theo lịch 04/12 (đã tạo 2 tài khoản quản trị trước khi mở)
     "HIDE": "cart,vin",
     // Giỏ hàng: "quote" = gửi yêu cầu báo giá, không thanh toán trên web (theo ý khách 21/11); "pay" = đặt hàng + COD/QR
-    "CHECKOUT_MODE": "quote"
+    "CHECKOUT_MODE": "quote",
+    // Google Sheet "Mẫu nhập Web" của cửa hàng: trang Nhập dữ liệu đọc thẳng từ link này (đổi link ngay trên trang cũng được)
+    "SHEET_URL": "https://docs.google.com/spreadsheets/d/1kbUBxtBuMsxezHWoehhQ4Z28vroBevQOadsxWO_YiRQ/edit"
   },
   // Link test nội bộ. Deploy: npm run deploy:test. Dùng chung database với link chạy thử.
   // Đang ẩn theo lịch giống link khách. Muốn mở hết để test: đổi HIDE thành "none" (không ẩn gì, vẫn gắn noindex) rồi deploy:test.
@@ -58,7 +60,8 @@
         "BANK_ACCOUNT_NAME": "TEN CHU TAI KHOAN",
         // 01/12: mở tìm kiếm + trang sản phẩm giống link khách để test
         "HIDE": "cart,vin",
-        "CHECKOUT_MODE": "quote"
+        "CHECKOUT_MODE": "quote",
+        "SHEET_URL": "https://docs.google.com/spreadsheets/d/1kbUBxtBuMsxezHWoehhQ4Z28vroBevQOadsxWO_YiRQ/edit"
       }
     }
   }

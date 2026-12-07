@@ -8,6 +8,8 @@ import {
 import { searchProducts, type SearchParams } from '../lib/search'
 import { decodeVin, modelKey } from '../lib/vin'
 import { formatVnd, slugify, variantLabel } from '../lib/text'
+import { renderPostBody } from '../lib/post-body'
+import { raw } from 'hono/html'
 
 export const pub = new Hono<AppEnv>()
 
@@ -417,7 +419,7 @@ pub.get('/bai-viet/:slug', async (c) => {
           <h1>{p.title}</h1>
           {p.excerpt && <p class="article-lead">{p.excerpt}</p>}
           {p.cover && <img class="article-cover" src={`/img/${p.cover}`} alt={p.title} />}
-          <div class="article-body">{p.body.split(/\n{2,}/).map((para) => <p>{para}</p>)}</div>
+          <div class="article-body">{raw(renderPostBody(p.body))}</div>
           <div class="article-cta">
             <b>Cần tìm đúng phụ tùng cho xe của bạn?</b>
             <span>Gửi hãng, dòng xe, đời xe hoặc số khung, cửa hàng tư vấn miễn phí.</span>

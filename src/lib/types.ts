@@ -17,6 +17,8 @@ export type Env = {
   HIDE?: string
   // Giỏ hàng: 'quote' = gửi yêu cầu báo giá (không thanh toán trên web), 'pay' = đặt hàng + COD/QR. Mặc định 'quote'
   CHECKOUT_MODE?: string
+  // Link Google Sheet nhập dữ liệu, điền sẵn ở trang Nhập dữ liệu (sheet phải để chế độ ai có link cũng xem được)
+  SHEET_URL?: string
 }
 
 export type AppEnv = { Bindings: Env; Variables: { admin?: string; role?: import('./roles').Role; badges?: { orders: number; quotes: number } } }
