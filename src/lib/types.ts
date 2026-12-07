@@ -17,6 +17,7 @@ export type Env = {
   HIDE?: string
   // Giỏ hàng: 'quote' = gửi yêu cầu báo giá (không thanh toán trên web), 'pay' = đặt hàng + COD/QR. Mặc định 'quote'
   CHECKOUT_MODE?: string
+  OWNER_ACCOUNT?: string
 }
 
 export type AppEnv = { Bindings: Env; Variables: { admin?: string; badges?: { orders: number; quotes: number } } }

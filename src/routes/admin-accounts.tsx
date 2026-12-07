@@ -7,6 +7,9 @@ import { AdminLayout } from '../views/admin-layout'
 
 export const accounts = new Hono<AppEnv>()
 const MIN = 10
+// Chỉ tài khoản chủ (OWNER_ACCOUNT) được quản lý tài khoản; người khác chỉ đổi mật khẩu của mình
+const isOwner = (env: AppEnv['Bindings'], user?: string) =>
+  !!user && user.toLowerCase() === (env.OWNER_ACCOUNT || 'admin@maylanhoto.com.vn').toLowerCase()
 
 const MSG: Record<string, [ok: boolean, text: string]> = {
   them: [true, 'Đã thêm tài khoản.'],
@@ -18,16 +21,18 @@ const MSG: Record<string, [ok: boolean, text: string]> = {
   sai: [false, 'Mật khẩu hiện tại chưa đúng.'],
   khop: [false, 'Hai lần nhập mật khẩu mới chưa giống nhau.'],
   minh: [false, 'Không xoá được tài khoản đang đăng nhập.'],
+  quyen: [false, 'Chỉ tài khoản admin mới thêm hoặc xoá tài khoản.'],
 }
 
 accounts.get('/tai-khoan', async (c) => {
   const me = c.get('admin') || ''
+  const owner = isOwner(c.env, me)
   const { results } = await c.env.DB.prepare('SELECT id, username FROM admins ORDER BY id').all<{ id: number; username: string }>()
   const m = MSG[c.req.query('m') || '']
   return c.html(
-    <AdminLayout title="Tài khoản" sub="Người được vào trang quản trị. Mỗi người nên có tài khoản riêng." active="accounts" v={c.var}>
+    <AdminLayout title="Tài khoản" sub={owner ? 'Người được vào trang quản trị. Mỗi người nên có tài khoản riêng.' : `Bạn đang đăng nhập bằng ${me}.`} active="accounts" v={c.var}>
       {m && <div class={m[0] ? 'notice-ok' : 'notice-err'}>{m[1]}</div>}
-      <div class="ad-card ad-table-card acc-list">
+      {owner && <div class="ad-card ad-table-card acc-list">
         <div class="ad-card-head"><span>{results.length} tài khoản</span></div>
         <table class="ad-table">
           <thead><tr><th>Tên đăng nhập</th><th></th></tr></thead>
@@ -50,14 +55,14 @@ accounts.get('/tai-khoan', async (c) => {
             })}
           </tbody>
         </table>
-      </div>
-      <div class="acc-forms">
-        <form method="post" action="/admin/tai-khoan/them" class="form ad-card ad-form-card" data-loader="Đang thêm tài khoản…">
+      </div>}
+      <div class={owner ? 'acc-forms' : 'acc-forms one'}>
+        {owner && <form method="post" action="/admin/tai-khoan/them" class="form ad-card ad-form-card" data-loader="Đang thêm tài khoản…">
           <h2 class="acc-h">Thêm tài khoản</h2>
           <label class="f-row"><span>Tên đăng nhập (email) <i>*</i></span><input name="username" type="email" placeholder="vd. nhanvien@maylanhoto.com.vn" required autocomplete="off" /></label>
           <label class="f-row"><span>Mật khẩu <i>*</i></span><input name="password" type="password" placeholder={`Tối thiểu ${MIN} ký tự`} minlength={MIN} required autocomplete="new-password" /></label>
           <button class="btn btn-primary">Thêm tài khoản</button>
-        </form>
+        </form>}
         <form method="post" action="/admin/tai-khoan/doi-mat-khau" class="form ad-card ad-form-card" data-loader="Đang đổi mật khẩu…">
           <h2 class="acc-h">Đổi mật khẩu của bạn</h2>
           <label class="f-row"><span>Mật khẩu hiện tại <i>*</i></span><input name="current" type="password" required autocomplete="current-password" /></label>
@@ -73,6 +78,7 @@ accounts.get('/tai-khoan', async (c) => {
 const back = (m: string) => `/admin/tai-khoan?m=${m}`
 
 accounts.post('/tai-khoan/them', async (c) => {
+  if (!isOwner(c.env, c.get('admin'))) return c.redirect(back('quyen'))
   const f = await c.req.parseBody()
   const username = String(f.username || '').trim().toLowerCase()
   const password = String(f.password || '')
@@ -100,6 +106,7 @@ accounts.post('/tai-khoan/doi-mat-khau', async (c) => {
 })
 
 accounts.post('/tai-khoan/xoa', async (c) => {
+  if (!isOwner(c.env, c.get('admin'))) return c.redirect(back('quyen'))
   const id = Number((await c.req.parseBody()).id)
   const row = await c.env.DB.prepare('SELECT username FROM admins WHERE id = ?').bind(id).first<{ username: string }>()
   if (!row) return c.redirect(back(''))
