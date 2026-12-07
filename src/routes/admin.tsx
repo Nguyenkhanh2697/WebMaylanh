@@ -58,8 +58,9 @@ const LoginPage: FC<{ username?: string; wrong?: boolean }> = ({ username = '', 
 admin.get('/dang-nhap', (c) => c.html(<LoginPage />))
 admin.post('/dang-nhap', async (c) => {
   const f = await c.req.parseBody()
-  const user = await c.env.DB.prepare('SELECT * FROM admins WHERE username = ?')
-    .bind(String(f.username || ''))
+  // Tên đăng nhập là email: không phân biệt hoa thường, bỏ khoảng trắng thừa
+  const user = await c.env.DB.prepare('SELECT * FROM admins WHERE lower(username) = lower(?)')
+    .bind(String(f.username || '').trim())
     .first<{ username: string; pass_hash: string; salt: string }>()
   if (!user || !(await verifyPassword(String(f.password || ''), user.salt, user.pass_hash))) {
     return c.html(<LoginPage username={String(f.username || '')} wrong />, 401)
