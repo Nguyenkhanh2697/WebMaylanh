@@ -29,19 +29,23 @@ accounts.get('/tai-khoan', async (c) => {
   const owner = isOwner(c.env, me)
   const { results } = await c.env.DB.prepare('SELECT id, username FROM admins ORDER BY id').all<{ id: number; username: string }>()
   const m = MSG[c.req.query('m') || '']
+  // Tài khoản đang đăng nhập xếp đầu, sau đó tới các tài khoản khác theo thứ tự tạo
+  const isMe = (u: string) => u.toLowerCase() === me.toLowerCase()
+  const list = [...results.filter((a) => isMe(a.username)), ...results.filter((a) => !isMe(a.username))]
   return c.html(
-    <AdminLayout title="Tài khoản" sub={owner ? 'Người được vào trang quản trị. Mỗi người nên có tài khoản riêng.' : `Bạn đang đăng nhập bằng ${me}.`} active="accounts" v={c.var}>
+    <AdminLayout title="Tài khoản" sub={owner ? 'Người được vào trang quản trị. Mỗi người nên có tài khoản riêng.' : `Đang đăng nhập bằng ${me}.`} active="accounts" v={c.var}>
       {m && <div class={m[0] ? 'notice-ok' : 'notice-err'}>{m[1]}</div>}
       {owner && <div class="ad-card ad-table-card acc-list">
         <div class="ad-card-head"><span>{results.length} tài khoản</span></div>
         <table class="ad-table">
-          <thead><tr><th>Tên đăng nhập</th><th></th></tr></thead>
+          <thead><tr><th>Tên đăng nhập</th><th>Quyền</th><th></th></tr></thead>
           <tbody>
-            {results.map((a) => {
-              const self = a.username.toLowerCase() === me.toLowerCase()
+            {list.map((a) => {
+              const self = isMe(a.username)
               return (
                 <tr>
-                  <td data-label="Tên đăng nhập"><b>{a.username}</b>{self && <span class="ad-pill good acc-me">Bạn</span>}</td>
+                  <td data-label="Tên đăng nhập"><b>{a.username}</b>{self && <span class="ad-pill good acc-me">Đang đăng nhập</span>}</td>
+                  <td data-label="Quyền" class="ad-muted">{isOwner(c.env, a.username) ? 'Quản lý chính (thêm, xoá tài khoản)' : 'Nhân viên'}</td>
                   <td class="ad-num">
                     {!self && (
                       <form method="post" action="/admin/tai-khoan/xoa" data-loader="off" onsubmit={`return confirm('Xoá tài khoản ${a.username}? Người này sẽ không vào quản trị được nữa.')`}>
@@ -64,7 +68,7 @@ accounts.get('/tai-khoan', async (c) => {
           <button class="btn btn-primary">Thêm tài khoản</button>
         </form>}
         <form method="post" action="/admin/tai-khoan/doi-mat-khau" class="form ad-card ad-form-card" data-loader="Đang đổi mật khẩu…">
-          <h2 class="acc-h">Đổi mật khẩu của bạn</h2>
+          <h2 class="acc-h">Đổi mật khẩu tài khoản đang đăng nhập</h2>
           <label class="f-row"><span>Mật khẩu hiện tại <i>*</i></span><input name="current" type="password" required autocomplete="current-password" /></label>
           <label class="f-row"><span>Mật khẩu mới <i>*</i></span><input name="password" type="password" placeholder={`Tối thiểu ${MIN} ký tự`} minlength={MIN} required autocomplete="new-password" /></label>
           <label class="f-row"><span>Nhập lại mật khẩu mới <i>*</i></span><input name="password2" type="password" minlength={MIN} required autocomplete="new-password" /></label>
