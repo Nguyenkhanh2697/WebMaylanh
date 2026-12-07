@@ -84,7 +84,7 @@ const editor = async (c: any, p: Partial<PostRow> | null) => {
               <div class="post-preview article-body" id="post-preview" hidden></div>
               <input type="file" id="post-img-file" accept="image/*" hidden />
             </div>
-            <small class="post-help">Cách 1 dòng trống = đoạn mới. Bôi đen chữ rồi bấm nút để định dạng.</small>
+            <small class="post-help">Cách 1 dòng trống = đoạn mới. Bôi đen chữ rồi bấm nút để định dạng. Kéo thả ảnh vào khung soạn để chèn ảnh.</small>
           </div>
         </div>
         <aside class="post-side">
@@ -111,7 +111,7 @@ const editor = async (c: any, p: Partial<PostRow> | null) => {
               <input type="hidden" name="cover" id="post-cover" value={p?.cover || ''} />
               <div class="pe-cover" id="post-cover-box">{p?.cover ? <img src={`/img/${p.cover}`} alt="" /> : <small>Chưa có ảnh bìa</small>}</div>
               {hasImg
-                ? <label class="imp-drop post-cover-pick"><b>Chọn ảnh bìa</b><small data-empty="Ảnh ngang, tự nén khi tải lên">Ảnh ngang, tự nén khi tải lên</small><input type="file" id="post-cover-file" accept="image/*" /></label>
+                ? <label class="imp-drop post-cover-pick"><b>Kéo thả ảnh bìa vào đây</b><span class="imp-or">hoặc bấm để chọn</span><small data-empty="Ảnh ngang, tự nén khi tải lên">Ảnh ngang, tự nén khi tải lên</small><input type="file" id="post-cover-file" accept="image/*" /></label>
                 : <p class="imp-wait">Kho ảnh trên Cloudflare chưa bật nên chưa tải ảnh bìa được. Bài vẫn hiện với hình minh hoạ mặc định.</p>}
               {p?.cover && <button type="button" class="btn btn-ghost" id="post-cover-del">Bỏ ảnh bìa</button>}
             </div>

@@ -23,20 +23,27 @@ document.getElementById('img-upload')?.addEventListener('click', async () => {
   if (!files.length) { input.required = true; FormCheck.validate(input.parentElement); return }
   FormCheck.clear(input)
   imgLog.textContent = ''
-  let ok = 0
-  for (const [i, f] of files.entries()) {
-    Loader.show(`Đang nén và tải ảnh ${i + 1}/${files.length}…`, 'Đừng tắt trang trong lúc tải')
-    try {
-      const blob = await compress(f)
-      const key = toKey(f.name)
-      const res = await fetch('/admin/api/images/' + key, { method: 'PUT', body: blob })
-      if (!res.ok) throw new Error((await res.json()).error)
-      ok++
-      sayImg(`✓ ${f.name} → ${key} (${Math.round(f.size / 1024)}KB → ${Math.round(blob.size / 1024)}KB)`)
-    } catch (e) {
-      sayImg(`✗ ${f.name}: ${e.message}`)
+  // Gửi 4 ảnh cùng lúc cho nhanh (hàng trăm ảnh vẫn được)
+  let ok = 0, done = 0, next = 0
+  Loader.show(`Đang nén và tải ảnh 0/${files.length}…`, 'Đừng tắt trang trong lúc tải')
+  const worker = async () => {
+    while (next < files.length) {
+      const f = files[next++]
+      try {
+        const blob = await compress(f)
+        const key = toKey(f.name)
+        const res = await fetch('/admin/api/images/' + key, { method: 'PUT', body: blob })
+        if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || res.statusText)
+        ok++
+        sayImg(`✓ ${f.name} → ${key} (${Math.round(f.size / 1024)}KB → ${Math.round(blob.size / 1024)}KB)`)
+      } catch (e) {
+        sayImg(`✗ ${f.name}: ${e.message}`)
+      }
+      done++
+      Loader.show(`Đang nén và tải ảnh ${done}/${files.length}…`, 'Đừng tắt trang trong lúc tải')
     }
   }
+  await Promise.all([1, 2, 3, 4].map(worker))
   Loader.hide()
   sayImg(`\nĐã tải ${ok}/${files.length} ảnh`)
 })

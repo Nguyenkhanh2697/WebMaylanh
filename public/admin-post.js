@@ -92,6 +92,20 @@
     if (key) block('![Mô tả ảnh](/img/' + key + ')', 2, 'Mô tả ảnh'.length)
   })
 
+  // Kéo thả ảnh vào khung soạn: tải lên rồi chèn đúng chỗ con trỏ
+  const editor = body.closest('.post-editor')
+  const canUpload = !!document.querySelector('[data-md="img"][data-upload="1"]')
+  const imagesOf = (e) => [...(e.dataTransfer?.files || [])].filter((f) => f.type.startsWith('image/'))
+  body.addEventListener('dragover', (e) => { if ([...e.dataTransfer.types].includes('Files')) { e.preventDefault(); editor.classList.add('is-over') } })
+  body.addEventListener('dragleave', () => editor.classList.remove('is-over'))
+  body.addEventListener('drop', async (e) => {
+    editor.classList.remove('is-over')
+    const imgs = imagesOf(e); if (!imgs.length) return
+    e.preventDefault()
+    if (!canUpload) return alert('Kho ảnh chưa bật nên chưa chèn ảnh được.')
+    for (const f of imgs) { const key = await upload(f); if (key) block('![Mô tả ảnh](/img/' + key + ')', 2, 'Mô tả ảnh'.length) }
+  })
+
   // Ảnh bìa
   const cover = document.getElementById('post-cover'), coverBox = document.getElementById('post-cover-box')
   document.getElementById('post-cover-file')?.addEventListener('change', async (ev) => {
@@ -99,6 +113,19 @@
     const key = await upload(f)
     if (key) { cover.value = key; coverBox.innerHTML = '<img src="/img/' + key + '" alt="">' }
   })
+  // Thả ảnh lên khung xem ảnh bìa cũng được (chuyển sang ô chọn ảnh bìa)
+  const coverFile = document.getElementById('post-cover-file')
+  if (coverFile) {
+    coverBox.addEventListener('dragover', (e) => { e.preventDefault(); coverBox.classList.add('is-over') })
+    coverBox.addEventListener('dragleave', () => coverBox.classList.remove('is-over'))
+    coverBox.addEventListener('drop', (e) => {
+      coverBox.classList.remove('is-over')
+      const f = imagesOf(e)[0]; if (!f) return
+      e.preventDefault()
+      const dt = new DataTransfer(); dt.items.add(f); coverFile.files = dt.files
+      coverFile.dispatchEvent(new Event('change', { bubbles: true }))
+    })
+  }
   document.getElementById('post-cover-del')?.addEventListener('click', (ev) => {
     cover.value = ''; coverBox.innerHTML = '<small>Chưa có ảnh bìa (bấm Lưu để áp dụng)</small>'; ev.target.remove()
   })

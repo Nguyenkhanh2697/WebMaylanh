@@ -70,16 +70,80 @@
   }
   document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', autoHide) : autoHide()
 
-  // Ô chọn file kiểu kéo thả (trang Nhập dữ liệu): hiện tên file đã chọn
+  // Ô chọn file kéo thả (.imp-drop, trang quản trị): bấm để chọn hoặc kéo thả file vào; hiện tên file + ảnh thu nhỏ
+  const okType = (inp, f) => !inp.accept || inp.accept.split(',').some((a) => {
+    a = a.trim().toLowerCase()
+    return a.endsWith('/*') ? f.type.startsWith(a.slice(0, -1)) : a.startsWith('.') ? f.name.toLowerCase().endsWith(a) : f.type === a
+  })
+  let thumbUrls = []
   document.addEventListener('change', (e) => {
     const inp = e.target, box = inp.closest && inp.closest('.imp-drop')
     if (!box) return
-    const n = inp.files.length, sm = box.querySelector('small')
+    const files = [...inp.files], n = files.length, sm = box.querySelector('small')
     box.classList.toggle('has-file', n > 0)
-    sm.textContent = n === 0 ? sm.dataset.empty : n === 1 ? inp.files[0].name : `Đã chọn ${n} file`
+    sm.textContent = n === 0 ? sm.dataset.empty : n === 1 ? files[0].name : `Đã chọn ${n} file`
+    // Ảnh thu nhỏ ngay dưới ô (tối đa 48 ảnh)
+    if (!inp.accept.includes('image') || box.classList.contains('post-cover-pick')) return
+    const anchor = box.nextElementSibling && box.nextElementSibling.classList.contains('imp-dir') ? box.nextElementSibling : box
+    let grid = anchor.nextElementSibling
+    if (!grid || !grid.classList.contains('imp-thumbs')) { grid = document.createElement('div'); grid.className = 'imp-thumbs'; anchor.after(grid) }
+    thumbUrls.forEach(URL.revokeObjectURL); thumbUrls = []
+    grid.innerHTML = ''
+    files.slice(0, 48).forEach((f) => {
+      const u = URL.createObjectURL(f); thumbUrls.push(u)
+      const fig = document.createElement('figure')
+      const img = document.createElement('img'); img.src = u; img.alt = ''
+      const cap = document.createElement('figcaption'); cap.textContent = f.name
+      fig.append(img, cap); grid.append(fig)
+    })
+    if (n > 48) { const more = document.createElement('p'); more.textContent = `và ${n - 48} ảnh khác`; grid.append(more) }
   })
-  ;['dragenter', 'dragover'].forEach((t) => document.addEventListener(t, (e) => { const b = e.target.closest && e.target.closest('.imp-drop'); if (b) b.classList.add('is-over') }))
-  ;['dragleave', 'drop'].forEach((t) => document.addEventListener(t, (e) => { const b = e.target.closest && e.target.closest('.imp-drop'); if (b) b.classList.remove('is-over') }))
+  // Nút "Chọn cả thư mục": ô ẩn webkitdirectory, chọn xong chuyển ảnh sang ô chính
+  document.addEventListener('change', (e) => {
+    const dir = e.target; if (!dir.dataset || !dir.dataset.dirFor) return
+    const inp = document.getElementById(dir.dataset.dirFor)
+    const dt = new DataTransfer()
+    ;[...dir.files].filter((f) => okType(inp, f)).forEach((f) => dt.items.add(f))
+    dir.value = ''
+    if (!dt.files.length) { window.FormCheck && FormCheck.show(inp, 'Thư mục này không có ảnh.'); return }
+    window.FormCheck && FormCheck.clear(inp)
+    inp.files = dt.files
+    inp.dispatchEvent(new Event('change', { bubbles: true }))
+  })
+  const dropBox = (e) => e.target.closest && e.target.closest('.imp-drop')
+  const hasFiles = (e) => e.dataTransfer && [...e.dataTransfer.types].includes('Files')
+  document.addEventListener('dragover', (e) => {
+    if (!document.body.classList.contains('admin') || !hasFiles(e)) return
+    e.preventDefault() // thả trượt ra ngoài ô thì không mở file trong trình duyệt
+    document.querySelectorAll('.imp-drop.is-over').forEach((b) => b !== dropBox(e) && b.classList.remove('is-over'))
+    const b = dropBox(e); if (b) { b.classList.add('is-over'); e.dataTransfer.dropEffect = 'copy' } else e.dataTransfer.dropEffect = 'none'
+  })
+  document.addEventListener('dragleave', (e) => { const b = dropBox(e); if (b && !b.contains(e.relatedTarget)) b.classList.remove('is-over') })
+  // Đọc cả thư mục được kéo vào (kể cả thư mục con)
+  const fileOf = (en) => new Promise((res) => en.file(res, () => res(null)))
+  async function walk(en, out) {
+    if (en.isFile) { const f = await fileOf(en); if (f) out.push(f); return }
+    const reader = en.createReader()
+    for (let batch; (batch = await new Promise((res) => reader.readEntries(res, () => res([])))).length;) for (const c of batch) await walk(c, out)
+  }
+  document.addEventListener('drop', async (e) => {
+    if (!document.body.classList.contains('admin') || !hasFiles(e)) return
+    e.preventDefault()
+    document.querySelectorAll('.imp-drop.is-over').forEach((b) => b.classList.remove('is-over'))
+    const b = dropBox(e); if (!b || e.defaultHandled) return
+    const inp = b.querySelector('input[type=file]')
+    // Phải lấy danh sách ngay trong sự kiện (sau await trình duyệt xoá dữ liệu kéo thả)
+    const entries = [...e.dataTransfer.items].map((i) => i.webkitGetAsEntry && i.webkitGetAsEntry()).filter(Boolean)
+    let all = [...e.dataTransfer.files]
+    if (inp.multiple && entries.some((en) => en.isDirectory)) { all = []; for (const en of entries) await walk(en, all) }
+    const files = all.filter((f) => okType(inp, f))
+    if (!files.length) { window.FormCheck ? FormCheck.show(inp, inp.accept.includes('image') ? 'Chỉ nhận file ảnh (JPG, PNG, WebP).' : 'Chỉ nhận file Excel đuôi .xlsx.') : 0; return }
+    window.FormCheck && FormCheck.clear(inp)
+    const dt = new DataTransfer()
+    ;(inp.multiple ? files : files.slice(0, 1)).forEach((f) => dt.items.add(f))
+    inp.files = dt.files
+    inp.dispatchEvent(new Event('change', { bubbles: true }))
+  })
 
   // ---------- Kiểm tra từng ô ----------
   const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1)

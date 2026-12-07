@@ -255,7 +255,7 @@ admin.get('/nhap-du-lieu', (c) =>
           <label class="imp-check"><input type="checkbox" id="skip-examples" checked /><span>Bỏ qua dòng ví dụ (cột Mô tả có chữ "VÍ DỤ")</span></label>
           <details class="imp-alt">
             <summary>Hoặc chọn file Excel (.xlsx) trên máy</summary>
-            <label class="imp-drop"><IconUpload size={26} /><b>Chọn file Excel</b><small data-empty="Chỉ nhận file .xlsx">Chỉ nhận file .xlsx</small>
+            <label class="imp-drop"><IconUpload size={26} /><b>Kéo thả file Excel vào đây</b><span class="imp-or">hoặc bấm để chọn</span><small data-empty="Chỉ nhận file .xlsx">Chỉ nhận file .xlsx</small>
               <input type="file" id="xlsx-file" accept=".xlsx" data-label="file Excel (.xlsx) theo mẫu" />
             </label>
             <button class="btn btn-primary" id="xlsx-import">Nhập từ file</button>
@@ -266,13 +266,14 @@ admin.get('/nhap-du-lieu', (c) =>
           <div class="imp-head"><span class="imp-num">2</span><div><h2>Tải ảnh sản phẩm</h2><p>Ảnh tự gắn vào sản phẩm theo tên file.</p></div></div>
           <ul class="imp-rules">
             <li>Tên file ảnh trùng cột <b>Tên file ảnh</b> trong Sheet.</li>
-            <li>Chọn nhiều ảnh cùng lúc được.</li>
+            <li>Kéo thả một lúc nhiều ảnh hoặc cả thư mục, không giới hạn số ảnh.</li>
             <li>Ảnh tự nén nhẹ trước khi tải lên.</li>
           </ul>
           {!c.env.IMAGES && <p class="imp-wait">Kho ảnh trên Cloudflare chưa bật, sẽ bật trước ngày chạy chính thức.</p>}
-          <label class="imp-drop"><IconImage size={26} /><b>Chọn ảnh</b><small data-empty="JPG, PNG, WebP · tối đa 5MB/ảnh">JPG, PNG, WebP · tối đa 5MB/ảnh</small>
+          <label class="imp-drop imp-drop-lg"><IconImage size={30} /><b>Kéo thả ảnh vào đây</b><span class="imp-or">hoặc bấm để chọn · kéo cả thư mục ảnh vào cũng được</span><small data-empty="JPG, PNG, WebP · tối đa 5MB/ảnh">JPG, PNG, WebP · tối đa 5MB/ảnh</small>
             <input type="file" id="img-files" accept="image/*" multiple data-label="ảnh sản phẩm" />
           </label>
+          <label class="imp-dir"><input type="file" data-dir-for="img-files" webkitdirectory multiple hidden />Chọn cả thư mục ảnh</label>
           <button class="btn btn-primary" id="img-upload">Tải ảnh lên</button>
           <pre id="img-log" class="log"></pre>
         </section>
