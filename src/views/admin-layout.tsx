@@ -3,11 +3,11 @@
 import type { FC, PropsWithChildren } from 'hono/jsx'
 import type { AppEnv } from '../lib/types'
 import {
-  IconDashboard, IconReceipt, IconChat, IconBox, IconSort, IconUpload, IconImage, IconLogout, IconExternal, IconMenu,
+  IconDashboard, IconReceipt, IconChat, IconBox, IconSort, IconUpload, IconImage, IconLogout, IconExternal, IconMenu, IconUser,
 } from './icons'
 import { ZoomLock } from './zoom-lock'
 
-export type AdminActive = 'home' | 'orders' | 'quotes' | 'products' | 'sort' | 'import' | 'images'
+export type AdminActive = 'home' | 'orders' | 'quotes' | 'products' | 'sort' | 'import' | 'images' | 'accounts'
 
 const NAV: { key: AdminActive; href: string; label: string; icon: FC<{ size?: number }>; badge?: 'orders' | 'quotes'; group?: string }[] = [
   { key: 'home', href: '/admin', label: 'Tổng quan', icon: IconDashboard },
@@ -17,6 +17,7 @@ const NAV: { key: AdminActive; href: string; label: string; icon: FC<{ size?: nu
   { key: 'sort', href: '/admin/sap-xep', label: 'Sắp xếp trang chủ', icon: IconSort },
   { key: 'import', href: '/admin/nhap-excel', label: 'Nhập Excel', icon: IconUpload },
   { key: 'images', href: '/admin/anh', label: 'Tải ảnh', icon: IconImage },
+  { key: 'accounts', href: '/admin/tai-khoan', label: 'Tài khoản', icon: IconUser, group: 'Hệ thống' },
 ]
 
 type Props = PropsWithChildren<{

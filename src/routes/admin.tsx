@@ -9,6 +9,7 @@ import { formatVnd } from '../lib/text'
 import { AdminLayout } from '../views/admin-layout'
 import { Dashboard, loadDashboard } from '../views/admin-dashboard'
 import { work } from './admin-work'
+import { accounts } from './admin-accounts'
 
 export const admin = new Hono<AppEnv>()
 const COOKIE = 'mlot_admin'
@@ -78,7 +79,9 @@ admin.get('/dang-xuat', (c) => {
 // Các trang còn lại bắt buộc đăng nhập
 admin.use('*', async (c, next) => {
   const user = await getSignedCookie(c, c.env.SESSION_SECRET, COOKIE)
-  if (!user) return c.req.path.includes('/api/') ? c.json({ error: 'Chưa đăng nhập' }, 401) : c.redirect('/admin/dang-nhap')
+  // Tài khoản đã bị xoá thì phiên cũ cũng hết hiệu lực
+  const exists = user && (await c.env.DB.prepare('SELECT 1 FROM admins WHERE lower(username) = lower(?)').bind(user).first())
+  if (!exists) return c.req.path.includes('/api/') ? c.json({ error: 'Chưa đăng nhập' }, 401) : c.redirect('/admin/dang-nhap')
   c.set('admin', user)
   if (!c.req.path.includes('/api/')) {
     const r = await c.env.DB.prepare(
@@ -102,6 +105,8 @@ admin.get('/', async (c) => {
 
 // Đơn hàng, yêu cầu báo giá: xem src/routes/admin-work.tsx
 admin.route('/', work)
+// Tài khoản quản trị: xem src/routes/admin-accounts.tsx
+admin.route('/', accounts)
 
 // Bộ lọc nhanh danh sách sản phẩm (bấm từ ô số liệu ở trang Tổng quan)
 const PRODUCT_FILTERS: Record<string, { label: string; where: string }> = {
