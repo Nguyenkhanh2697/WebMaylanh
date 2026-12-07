@@ -6,6 +6,7 @@ import {
   IconDashboard, IconReceipt, IconChat, IconBox, IconSort, IconUpload, IconImage, IconLogout, IconExternal, IconMenu, IconUser,
 } from './icons'
 import { ZoomLock } from './zoom-lock'
+import { canSeeNav } from '../lib/roles'
 
 export type AdminActive = 'home' | 'orders' | 'quotes' | 'products' | 'sort' | 'import' | 'images' | 'accounts'
 
@@ -62,7 +63,7 @@ export const AdminLayout: FC<Props> = ({ title, sub, active, v, bare, actions, c
             <span><b>Quản trị</b><small>maylanhoto.vn</small></span>
           </a>
           <nav class="ad-menu">
-            {NAV.map((n) => (
+            {NAV.filter((n) => canSeeNav(v?.role || 'staff', n.href)).map((n) => (
               <>
                 {n.group && <div class="ad-menu-group">{n.group}</div>}
                 <a href={n.href} class={active === n.key ? 'on' : undefined} aria-current={active === n.key ? 'page' : undefined}>

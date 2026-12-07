@@ -10,6 +10,7 @@ import { AdminLayout } from '../views/admin-layout'
 import { Dashboard, loadDashboard } from '../views/admin-dashboard'
 import { work } from './admin-work'
 import { accounts } from './admin-accounts'
+import { canOpen, roleOf } from '../lib/roles'
 
 export const admin = new Hono<AppEnv>()
 const COOKIE = 'mlot_admin'
@@ -37,7 +38,7 @@ admin.post('/cai-dat', async (c) => {
   const password = String(f.password || '')
   if (!username || password.length < 10) return c.redirect('/admin/cai-dat')
   const salt = randomSalt()
-  await c.env.DB.prepare('INSERT INTO admins (username, pass_hash, salt) VALUES (?,?,?)')
+  await c.env.DB.prepare("INSERT INTO admins (username, pass_hash, salt, role) VALUES (?,?,?,'manager')")
     .bind(username, await hashPassword(password, salt), salt)
     .run()
   return c.redirect('/admin/dang-nhap')
@@ -80,9 +81,14 @@ admin.get('/dang-xuat', (c) => {
 admin.use('*', async (c, next) => {
   const user = await getSignedCookie(c, c.env.SESSION_SECRET, COOKIE)
   // Tài khoản đã bị xoá thì phiên cũ cũng hết hiệu lực
-  const exists = user && (await c.env.DB.prepare('SELECT 1 FROM admins WHERE lower(username) = lower(?)').bind(user).first())
-  if (!exists) return c.req.path.includes('/api/') ? c.json({ error: 'Chưa đăng nhập' }, 401) : c.redirect('/admin/dang-nhap')
-  c.set('admin', user)
+  const acc = user ? await c.env.DB.prepare('SELECT role FROM admins WHERE lower(username) = lower(?)').bind(user).first<{ role: string }>() : null
+  if (!acc) return c.req.path.includes('/api/') ? c.json({ error: 'Chưa đăng nhập' }, 401) : c.redirect('/admin/dang-nhap')
+  c.set('admin', user as string)
+  c.set('role', roleOf(acc.role))
+  // Quyền Bán hàng: chặn các trang hàng hoá
+  if (!canOpen(roleOf(acc.role), c.req.path)) {
+    return c.req.path.includes('/api/') ? c.json({ error: 'Tài khoản không có quyền này' }, 403) : c.redirect('/admin?khong-quyen=1')
+  }
   if (!c.req.path.includes('/api/')) {
     const r = await c.env.DB.prepare(
       "SELECT (SELECT COUNT(*) FROM orders WHERE status = 'Chờ thanh toán') AS o, (SELECT COUNT(*) FROM quote_requests WHERE status = 'Mới') AS q",
@@ -98,6 +104,7 @@ admin.get('/', async (c) => {
   const hello = hour < 11 ? 'Chào buổi sáng' : hour < 14 ? 'Chào buổi trưa' : hour < 18 ? 'Chào buổi chiều' : 'Chào buổi tối'
   return c.html(
     <AdminLayout title="Tổng quan" sub={`${hello}, ${c.get('admin')}. Đây là tình hình cửa hàng hôm nay.`} active="home" v={c.var}>
+      {c.req.query('khong-quyen') && <div class="notice-err">Tài khoản đang đăng nhập không có quyền vào trang đó. Cần thì nhờ tài khoản Quản lý đổi quyền.</div>}
       <Dashboard d={d} quoteMode={(c.env.CHECKOUT_MODE || 'quote') !== 'pay'} />
     </AdminLayout>,
   )
