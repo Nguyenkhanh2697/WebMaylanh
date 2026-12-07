@@ -1510,3 +1510,27 @@ body.admin .notice-ok::after,body.admin .ad-alert:not(.bad)::after{content:"";po
 body.admin .notice-ok::after,body.admin .ad-alert.good::after{background:#2e7d4f;opacity:.35}
 @keyframes ad-note-in{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
 @keyframes ad-note-bar{to{transform:scaleX(0)}}
+
+/* Nhập dữ liệu (07/12): 2 bước Excel + ảnh trên cùng 1 trang */
+.imp-steps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;align-items:start}
+.imp-card{padding:22px!important;display:flex;flex-direction:column;gap:14px}
+.imp-head{display:flex;gap:14px;align-items:flex-start}
+.imp-head h2{margin:0;font-size:17px;line-height:1.3}
+.imp-head p{margin:3px 0 0;color:var(--muted,#66766c);font-size:14px}
+.imp-num{flex:0 0 34px;height:34px;border-radius:50%;background:#1f4d33;color:#fff;font-weight:800;display:grid;place-items:center}
+.imp-rules{margin:0;padding:12px 14px 12px 32px;background:#f6faf7;border-radius:10px;font-size:14px;line-height:1.6;color:#3b4b41}
+.imp-wait{margin:0;padding:10px 14px;border-radius:10px;background:#fdf0dc;color:#9a5b06;font-size:13.5px;font-weight:600}
+.imp-drop{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;padding:22px 16px;border:2px dashed #c9dccf;border-radius:12px;background:#fff;color:#2e7d4f;text-align:center;cursor:pointer;transition:border-color .2s,background .2s}
+.imp-drop:hover,.imp-drop.is-over{border-color:#2e7d4f;background:#f3f9f5}
+.imp-drop b{color:#17261c;font-size:15px}
+.imp-drop small{color:#66766c;font-size:13px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.imp-drop.has-file{border-style:solid;border-color:#2e7d4f;background:#f3f9f5}
+.imp-drop.has-file small{color:#1d6b3e;font-weight:700}
+.imp-drop input[type=file]{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.imp-drop:has(.is-invalid){border-color:#d92d20;background:#fef3f2}
+.imp-check{display:flex!important;align-items:center;gap:10px;font-size:14px;color:#3b4b41;cursor:pointer}
+.imp-check input{width:18px;height:18px;margin:0;accent-color:#2e7d4f;flex:0 0 auto}
+.imp-card .btn{width:100%}
+.imp-card pre.log{margin:0}
+.imp-card pre.log:empty{display:none}
+@media (max-width:900px){.imp-steps{grid-template-columns:1fr}}

@@ -1,6 +1,6 @@
 // Quản trị > Đơn hàng và Yêu cầu báo giá: theo dõi xử lý từng yêu cầu.
 // - Danh sách: tab theo trạng thái (có số đếm), tìm kiếm, lọc ngày, đổi trạng thái ngay trên dòng,
-//   chọn nhiều dòng để đổi cùng lúc, xuất Excel (CSV), cảnh báo yêu cầu chờ quá lâu
+//   chọn nhiều dòng để đổi cùng lúc, xuất Excel (.xlsx), cảnh báo yêu cầu chờ quá lâu
 // - Chi tiết: thanh tiến trình, đổi trạng thái kèm ghi chú, lịch sử ai làm gì lúc nào, in đơn
 // Mọi thay đổi ghi vào bảng activity_log (migration 0004).
 import { Hono } from 'hono'
@@ -9,9 +9,10 @@ import type { FC } from 'hono/jsx'
 import type { AppEnv, Env } from '../lib/types'
 import { formatVnd } from '../lib/text'
 import {
-  orderStatuses, QUOTE_STATUSES, QUOTE_HANDLED, findStatus, vnTime, ago, ageMinutes, RANGES, zaloLink, csvCell,
+  orderStatuses, QUOTE_STATUSES, QUOTE_HANDLED, findStatus, vnTime, ago, ageMinutes, RANGES, zaloLink,
   type StatusDef,
 } from '../lib/workflow'
+import { xlsxResponse, type XlsxCol } from '../lib/xlsx'
 import { AdminLayout } from '../views/admin-layout'
 import {
   IconPhone, IconZalo, IconSearch, IconDownload, IconPrint, IconExternal, IconNote, IconBack, IconUser, IconPin, IconCar,
@@ -382,9 +383,12 @@ work.get('/don-hang/xuat', async (c) => {
   const { results } = await c.env.DB.prepare(`SELECT o.*,
       (SELECT GROUP_CONCAT(i.sku || ' x' || i.qty, '; ') FROM order_items i WHERE i.order_id = o.id) AS items
     FROM orders o ${w.sql} ORDER BY o.id DESC LIMIT 5000`).bind(...w.b).all<OrderRow & { items: string | null }>()
-  const head = ['Mã đơn', 'Thời gian', 'Khách hàng', 'Điện thoại', 'Địa chỉ', 'Ghi chú khách', 'Sản phẩm', 'Tổng tiền', 'Trạng thái', 'Ghi chú cửa hàng']
-  const lines = results.map((o) => [o.code, vnTime(o.created_at), o.customer_name, o.phone, o.address, o.note, o.items, o.total, findStatus(list, o.status).label, o.staff_note].map(csvCell).join(','))
-  return csvResponse('don-hang', [head.map(csvCell).join(','), ...lines])
+  const cols: XlsxCol[] = [
+    { h: 'Mã đơn', w: 14 }, { h: 'Thời gian', w: 18 }, { h: 'Khách hàng', w: 24 }, { h: 'Điện thoại', w: 15 }, { h: 'Địa chỉ', w: 36 },
+    { h: 'Ghi chú khách', w: 30 }, { h: 'Sản phẩm', w: 30 }, { h: 'Tổng tiền (đ)', w: 15, num: true }, { h: 'Trạng thái', w: 16 }, { h: 'Ghi chú cửa hàng', w: 36 },
+  ]
+  const rows = results.map((o) => [o.code, vnTime(o.created_at), o.customer_name, o.phone, o.address, o.note, (o.items || '').split('; ').join('\n'), o.total, findStatus(list, o.status).label, o.staff_note])
+  return xlsxResponse('don-hang', 'Đơn hàng', cols, rows)
 })
 
 work.get('/don-hang/:id{[0-9]+}', async (c) => {
@@ -520,9 +524,12 @@ work.get('/bao-gia/xuat', async (c) => {
   const f = readFilter(c, QUOTE_STATUSES)
   const w = whereOf('quote', f, true)
   const { results } = await c.env.DB.prepare(`SELECT * FROM quote_requests ${w.sql} ORDER BY id DESC LIMIT 5000`).bind(...w.b).all<QuoteRow>()
-  const head = ['Thời gian', 'Khách hàng', 'Điện thoại', 'Xe', 'Cần tìm', 'Mã đang xem', 'Trạng thái', 'Ghi chú cửa hàng']
-  const lines = results.map((q) => [vnTime(q.created_at), q.name, q.phone, q.vehicle, q.message, q.product_sku, findStatus(QUOTE_STATUSES, q.status).label, q.staff_note].map(csvCell).join(','))
-  return csvResponse('yeu-cau-bao-gia', [head.map(csvCell).join(','), ...lines])
+  const cols: XlsxCol[] = [
+    { h: 'Thời gian', w: 18 }, { h: 'Khách hàng', w: 24 }, { h: 'Điện thoại', w: 15 }, { h: 'Xe', w: 24 }, { h: 'Cần tìm', w: 40 },
+    { h: 'Mã đang xem', w: 18 }, { h: 'Trạng thái', w: 16 }, { h: 'Ghi chú cửa hàng', w: 36 },
+  ]
+  const rows = results.map((q) => [vnTime(q.created_at), q.name, q.phone, q.vehicle, q.message, q.product_sku, findStatus(QUOTE_STATUSES, q.status).label, q.staff_note])
+  return xlsxResponse('yeu-cau-bao-gia', 'Yêu cầu báo giá', cols, rows)
 })
 
 work.get('/bao-gia/:id{[0-9]+}', async (c) => {
@@ -578,13 +585,3 @@ work.get('/bao-gia/:id{[0-9]+}', async (c) => {
 })
 work.post('/bao-gia/:id{[0-9]+}', (c) => postDetail(c, 'quote'))
 
-// CSV có BOM để Excel đọc đúng tiếng Việt
-function csvResponse(name: string, lines: string[]) {
-  const d = new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10)
-  return new Response('﻿' + lines.join('\r\n'), {
-    headers: {
-      'Content-Type': 'text/csv; charset=utf-8',
-      'Content-Disposition': `attachment; filename="${name}-${d}.csv"`,
-    },
-  })
-}

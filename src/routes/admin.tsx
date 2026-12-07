@@ -7,6 +7,7 @@ import { importFitments, importProducts, type FitmentRow, type ProductRow } from
 import { rebuildSearchIndex } from '../lib/search'
 import { formatVnd } from '../lib/text'
 import { AdminLayout } from '../views/admin-layout'
+import { IconImage, IconUpload } from '../views/icons'
 import { Dashboard, loadDashboard } from '../views/admin-dashboard'
 import { work } from './admin-work'
 import { accounts } from './admin-accounts'
@@ -136,7 +137,7 @@ admin.get('/san-pham', async (c) => {
   const qs = (k: string) => `/admin/san-pham?${new URLSearchParams({ ...(q ? { q } : {}), ...(k ? { loc: k } : {}) })}`
   return c.html(
     <AdminLayout title="Sản phẩm" sub="Thêm, sửa hàng loạt bằng Nhập Excel theo file mẫu. Bấm tên để xem trên web." active="products" v={c.var}
-      actions={<a href="/admin/nhap-excel" class="ad-btn ad-btn-primary"><span>+ Nhập Excel</span></a>}>
+      actions={<a href="/admin/nhap-du-lieu" class="ad-btn ad-btn-primary"><span>+ Nhập dữ liệu</span></a>}>
       <div class="ad-toolbar">
         <form class="ad-search" data-loader="Đang tìm…">
           <input name="q" value={q} placeholder="Tìm theo mã, tên, mã OEM…" aria-label="Tìm sản phẩm" />
@@ -218,21 +219,48 @@ admin.post('/sap-xep', async (c) => {
   return c.redirect('/admin/sap-xep?ok=1')
 })
 
-// Trang nhập Excel: trình duyệt đọc file theo mẫu, gửi từng phần lên máy chủ, hiện lỗi từng dòng
-admin.get('/nhap-excel', (c) =>
+// Nhập dữ liệu (07/12): gộp Nhập Excel + Tải ảnh thành 1 trang 2 bước. Link cũ /nhap-excel, /anh chuyển về đây.
+admin.get('/nhap-du-lieu', (c) =>
   c.html(
-    <AdminLayout title="Nhập Excel" sub='Dùng đúng file mẫu (sheet "Sản phẩm" và "Xe phù hợp"). Trùng mã thì cập nhật, mã mới thì thêm. Dòng lỗi được báo rõ số dòng.' active="import" v={c.var}>
-      <div class="form ad-card ad-form-card">
-        <input type="file" id="xlsx-file" accept=".xlsx" data-label="file Excel (.xlsx) theo mẫu" />
-        <label><input type="checkbox" id="skip-examples" checked /> Bỏ qua các dòng ví dụ (cột Mô tả có chữ "VÍ DỤ")</label>
-        <button class="btn btn-primary" id="xlsx-import">Nhập dữ liệu</button>
+    <AdminLayout title="Nhập dữ liệu" sub="Đưa sản phẩm lên web theo 2 bước: nhập file Excel trước, tải ảnh sau." active="import" v={c.var}>
+      <div class="imp-steps">
+        <section class="ad-card imp-card" id="excel">
+          <div class="imp-head"><span class="imp-num">1</span><div><h2>Nhập sản phẩm bằng Excel</h2><p>Thêm mới hoặc cập nhật sản phẩm và xe phù hợp.</p></div></div>
+          <ul class="imp-rules">
+            <li>Dùng đúng file mẫu, 2 sheet <b>Sản phẩm</b> và <b>Xe phù hợp</b>.</li>
+            <li>Trùng mã sản phẩm thì cập nhật, mã mới thì thêm.</li>
+            <li>Dòng nào lỗi sẽ báo rõ số dòng để sửa.</li>
+          </ul>
+          <label class="imp-drop"><IconUpload size={26} /><b>Chọn file Excel</b><small data-empty="Chỉ nhận file .xlsx">Chỉ nhận file .xlsx</small>
+            <input type="file" id="xlsx-file" accept=".xlsx" data-label="file Excel (.xlsx) theo mẫu" />
+          </label>
+          <label class="imp-check"><input type="checkbox" id="skip-examples" checked /><span>Bỏ qua dòng ví dụ (cột Mô tả có chữ "VÍ DỤ")</span></label>
+          <button class="btn btn-primary" id="xlsx-import">Nhập dữ liệu</button>
+          <pre id="import-log" class="log"></pre>
+        </section>
+        <section class="ad-card imp-card" id="anh">
+          <div class="imp-head"><span class="imp-num">2</span><div><h2>Tải ảnh sản phẩm</h2><p>Ảnh tự gắn vào sản phẩm theo tên file.</p></div></div>
+          <ul class="imp-rules">
+            <li>Tên file ảnh trùng cột <b>Tên file ảnh</b> trong Excel.</li>
+            <li>Chọn nhiều ảnh cùng lúc được.</li>
+            <li>Ảnh tự nén nhẹ trước khi tải lên.</li>
+          </ul>
+          {!c.env.IMAGES && <p class="imp-wait">Kho ảnh trên Cloudflare chưa bật, sẽ bật trước ngày chạy chính thức.</p>}
+          <label class="imp-drop"><IconImage size={26} /><b>Chọn ảnh</b><small data-empty="JPG, PNG, WebP · tối đa 5MB/ảnh">JPG, PNG, WebP · tối đa 5MB/ảnh</small>
+            <input type="file" id="img-files" accept="image/*" multiple data-label="ảnh sản phẩm" />
+          </label>
+          <button class="btn btn-primary" id="img-upload">Tải ảnh lên</button>
+          <pre id="img-log" class="log"></pre>
+        </section>
       </div>
-      <pre id="import-log" class="log"></pre>
       <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
       <script src="/admin-import.js"></script>
+      <script src="/admin-images.js"></script>
     </AdminLayout>,
   ),
 )
+admin.get('/nhap-excel', (c) => c.redirect('/admin/nhap-du-lieu', 301))
+admin.get('/anh', (c) => c.redirect('/admin/nhap-du-lieu#anh', 301))
 
 admin.post('/api/import/products', async (c) => {
   const { rows } = await c.req.json<{ rows: ProductRow[] }>()
@@ -247,19 +275,6 @@ admin.post('/api/reindex', async (c) => {
   return c.json({ ok: true })
 })
 
-// Tải ảnh: trình duyệt tự nén sang WebP rồi gửi lên R2
-admin.get('/anh', (c) =>
-  c.html(
-    <AdminLayout title="Tải ảnh" sub='Chọn nhiều ảnh cùng lúc. Tên file trùng cột "Tên file ảnh" trong Excel. Ảnh tự nén trước khi tải lên.' active="images" v={c.var}>
-      <div class="form ad-card ad-form-card">
-        <input type="file" id="img-files" accept="image/*" multiple data-label="ảnh sản phẩm" />
-        <button class="btn btn-primary" id="img-upload">Tải lên</button>
-      </div>
-      <pre id="img-log" class="log"></pre>
-      <script src="/admin-images.js"></script>
-    </AdminLayout>,
-  ),
-)
 admin.put('/api/images/:key', async (c) => {
   const key = c.req.param('key')
   if (!/^[a-z0-9-]+\.webp$/.test(key)) return c.json({ error: 'Tên ảnh không hợp lệ' }, 400)

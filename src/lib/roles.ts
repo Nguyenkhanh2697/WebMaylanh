@@ -10,6 +10,6 @@ export const roleOf = (v: unknown): Role => (ROLES.some((r) => r.value === v) ? 
 export const roleLabel = (v: unknown) => ROLES.find((r) => r.value === roleOf(v))!.label
 
 // Bán hàng không vào được các trang hàng hoá (sản phẩm, sắp xếp, nhập Excel, ảnh) và API đi kèm
-const SALES_BLOCK = ['/admin/san-pham', '/admin/sap-xep', '/admin/nhap-excel', '/admin/anh', '/admin/api/import', '/admin/api/reindex', '/admin/api/images']
+const SALES_BLOCK = ['/admin/san-pham', '/admin/sap-xep', '/admin/nhap-du-lieu', '/admin/nhap-excel', '/admin/anh', '/admin/api/import', '/admin/api/reindex', '/admin/api/images']
 export const canOpen = (role: Role, path: string) => role !== 'sales' || !SALES_BLOCK.some((p) => path === p || path.startsWith(p + '/'))
 export const canSeeNav = (role: Role, href: string) => canOpen(role, href)

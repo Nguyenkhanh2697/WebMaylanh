@@ -70,6 +70,17 @@
   }
   document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', autoHide) : autoHide()
 
+  // Ô chọn file kiểu kéo thả (trang Nhập dữ liệu): hiện tên file đã chọn
+  document.addEventListener('change', (e) => {
+    const inp = e.target, box = inp.closest && inp.closest('.imp-drop')
+    if (!box) return
+    const n = inp.files.length, sm = box.querySelector('small')
+    box.classList.toggle('has-file', n > 0)
+    sm.textContent = n === 0 ? sm.dataset.empty : n === 1 ? inp.files[0].name : `Đã chọn ${n} file`
+  })
+  ;['dragenter', 'dragover'].forEach((t) => document.addEventListener(t, (e) => { const b = e.target.closest && e.target.closest('.imp-drop'); if (b) b.classList.add('is-over') }))
+  ;['dragleave', 'drop'].forEach((t) => document.addEventListener(t, (e) => { const b = e.target.closest && e.target.closest('.imp-drop'); if (b) b.classList.remove('is-over') }))
+
   // ---------- Kiểm tra từng ô ----------
   const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1)
   function labelOf(el) {
@@ -111,7 +122,7 @@
 
   let seq = 0
   // Ô nằm trong khung có icon (ô số khung) thì báo lỗi dưới cả khung
-  const anchorOf = (el) => el.closest('.input-icon') || el
+  const anchorOf = (el) => el.closest('.input-icon, .imp-drop') || el
   // Lỗi có sẵn từ máy chủ (vd. sai mật khẩu) nằm ngay sau ô: dùng lại
   const errOf = (el) => { const n = anchorOf(el).nextElementSibling; return el._err || (n && n.classList.contains('f-err') ? n : null) }
   function show(el, msg) {

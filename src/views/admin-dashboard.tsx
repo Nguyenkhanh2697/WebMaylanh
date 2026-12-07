@@ -153,8 +153,8 @@ export const Dashboard: FC<{ d: DashData; quoteMode: boolean }> = ({ d, quoteMod
   const reqToday = t.o_today + t.q_today
   const reqWeek = t.o_week + t.q_week
   const steps = [
-    { done: p.sku_n > 0, label: 'Nhập sản phẩm bằng file Excel mẫu', href: '/admin/nhap-excel' },
-    { done: p.no_img === 0 && p.sku_n > 0, label: 'Tải ảnh cho sản phẩm', href: '/admin/anh' },
+    { done: p.sku_n > 0, label: 'Nhập sản phẩm bằng file Excel mẫu', href: '/admin/nhap-du-lieu' },
+    { done: p.no_img === 0 && p.sku_n > 0, label: 'Tải ảnh cho sản phẩm', href: '/admin/nhap-du-lieu#anh' },
     { done: d.noFit === 0 && p.sku_n > 0, label: 'Gắn xe phù hợp cho mọi sản phẩm', href: '/admin/san-pham?loc=chua-xe' },
     { done: p.ordered > 0, label: 'Chọn sản phẩm nổi bật cho trang chủ', href: '/admin/sap-xep' },
   ]

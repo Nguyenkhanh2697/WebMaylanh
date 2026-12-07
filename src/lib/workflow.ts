@@ -69,9 +69,3 @@ export const RANGES: Record<string, { label: string; sql: string }> = {
 // Số điện thoại → link Zalo (zalo.me nhận số dạng 0xxxxxxxxx)
 export const zaloLink = (phone: string) => `https://zalo.me/${phone.replace(/[^\d]/g, '').replace(/^84/, '0')}`
 
-// Ô CSV: bọc ngoặc kép, chặn công thức Excel (=, +, -, @ ở đầu)
-export function csvCell(v: unknown) {
-  let s = v == null ? '' : String(v)
-  if (/^[=+\-@]/.test(s)) s = "'" + s
-  return '"' + s.replace(/"/g, '""') + '"'
-}
