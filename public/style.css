@@ -140,7 +140,8 @@ img{max-width:100%}
 .post{background:#fff;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;color:var(--text);box-shadow:var(--shadow);transition:.15s}
 .post:hover{transform:translateY(-2px)}
 .post-cover{height:120px;position:relative;display:grid;place-items:center;color:rgba(255,255,255,.85)}
-.post-cover img{width:100%;height:100%;object-fit:cover}
+.post-cover{overflow:hidden}
+.post-cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .post-cover.c0{background:linear-gradient(135deg,#2d3748,#111827)}
 .post-cover.c1{background:linear-gradient(135deg,#7c4a1e,#2a1a0e)}
 .post-cover.c2{background:linear-gradient(135deg,#64748b,#1e293b)}
@@ -875,7 +876,8 @@ input,select{text-overflow:ellipsis}
 .side-post:hover b{color:var(--navy)}
 .side-post small{color:var(--navy);font-size:12px;font-weight:600}
 .side-cover{width:64px;height:52px;border-radius:9px;display:grid;place-items:center;color:#fff;overflow:hidden}
-.side-cover img{width:100%;height:100%;object-fit:cover}
+.side-cover{position:relative;flex:0 0 auto}
+.side-cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .side-cover.c0{background:#1f2b38}.side-cover.c1{background:#7a3a12}.side-cover.c2{background:#3b4a5c}.side-cover.c3{background:#b4410f}
 
 /* Hỗ trợ */
@@ -947,7 +949,8 @@ input.is-invalid:focus,textarea.is-invalid:focus,select.is-invalid:focus,.input-
 
 /* ---------- Màn hình chờ: quạt dàn nóng quay (public/forms.js) ---------- */
 .loader{position:fixed;inset:0;z-index:200;display:grid;place-items:center;background:rgba(240,247,242,.72);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s}
-.loader.show{opacity:1;visibility:visible}
+.loader{pointer-events:none}
+.loader.show{opacity:1;visibility:visible;pointer-events:auto}
 .ld-card{display:grid;justify-items:center;gap:6px;background:#fff;border:1px solid #d6eadc;border-radius:20px;padding:26px 34px 22px;box-shadow:0 18px 50px rgba(20,48,29,.18);min-width:240px;max-width:86vw;text-align:center;transform:scale(.94);transition:transform .3s cubic-bezier(.2,.9,.3,1.2)}
 .loader.show .ld-card{transform:none}
 .ld-fan{width:96px;height:96px;margin-bottom:6px}
@@ -1567,8 +1570,8 @@ body.admin .notice-ok::after,body.admin .ad-alert.good::after{background:#2e7d4f
 .post-editor textarea:focus{outline:0}
 .post-preview{padding:16px 20px;max-height:70vh;overflow:auto}
 .post-help{color:#66766c;font-size:13px;margin-top:6px;display:block;word-break:break-all}
-.post-cover{border-radius:10px;background:#f6faf7;border:1px dashed #c9dccf;aspect-ratio:16/9;display:grid;place-items:center;overflow:hidden;color:#66766c}
-.post-cover img{width:100%;height:100%;object-fit:cover}
+.pe-cover{border-radius:10px;background:#f6faf7;border:1px dashed #c9dccf;aspect-ratio:16/9;display:grid;place-items:center;overflow:hidden;color:#66766c}
+.pe-cover img{width:100%;height:100%;object-fit:cover}
 .post-cover-pick{padding:14px}
 .post-del{margin-top:16px}
 .post-acts{white-space:nowrap}
@@ -1585,4 +1588,6 @@ body.admin .notice-ok::after,body.admin .ad-alert.good::after{background:#2e7d4f
 .admin .post-form.form{max-width:none;background:none;border:0;padding:0;margin:0;box-shadow:none;border-radius:0}
 .post-list td{vertical-align:middle}
 .post-list td small{display:block;margin-top:2px}
-.post-side .post-cover{width:100%}
+.post-side .pe-cover{width:100%}
+/* Ô bẫy chống bot (07/12): ẩn với người thật */
+.hp{position:absolute!important;left:-9999px!important;width:1px;height:1px;opacity:0}

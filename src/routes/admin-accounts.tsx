@@ -6,13 +6,14 @@ import type { AppEnv } from '../lib/types'
 import { hashPassword, randomSalt, verifyPassword } from '../lib/auth'
 import { ROLES, roleOf } from '../lib/roles'
 import { AdminLayout } from '../views/admin-layout'
+import { startSession } from '../lib/session'
 
 export const accounts = new Hono<AppEnv>()
 const MIN = 10
 
 const MSG: Record<string, [ok: boolean, text: string]> = {
   them: [true, 'Đã thêm tài khoản.'],
-  doi: [true, 'Đã đổi mật khẩu.'],
+  doi: [true, 'Đã đổi mật khẩu. Các máy khác đang đăng nhập tài khoản này đã bị đăng xuất.'],
   xoa: [true, 'Đã xoá tài khoản.'],
   quyenok: [true, 'Đã đổi quyền.'],
   trung: [false, 'Tên đăng nhập này đã có.'],
@@ -133,7 +134,10 @@ accounts.post('/tai-khoan/doi-mat-khau', async (c) => {
     .first<{ id: number; pass_hash: string; salt: string }>()
   if (!user || !(await verifyPassword(String(f.current || ''), user.salt, user.pass_hash))) return c.redirect(back('sai'))
   const salt = randomSalt()
-  await c.env.DB.prepare('UPDATE admins SET pass_hash = ?, salt = ? WHERE id = ?').bind(await hashPassword(password, salt), salt, user.id).run()
+  const hash = await hashPassword(password, salt)
+  await c.env.DB.prepare('UPDATE admins SET pass_hash = ?, salt = ? WHERE id = ?').bind(hash, salt, user.id).run()
+  // Phiên ở máy khác hết hiệu lực; máy đang dùng được cấp phiên mới
+  await startSession(c, c.get('admin') || '', hash)
   return c.redirect(back('doi'))
 })
 

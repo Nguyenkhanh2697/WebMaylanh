@@ -109,7 +109,7 @@ const editor = async (c: any, p: Partial<PostRow> | null) => {
           <div class="ad-card">
             <div class="f-row"><span>Ảnh bìa</span>
               <input type="hidden" name="cover" id="post-cover" value={p?.cover || ''} />
-              <div class="post-cover" id="post-cover-box">{p?.cover ? <img src={`/img/${p.cover}`} alt="" /> : <small>Chưa có ảnh bìa</small>}</div>
+              <div class="pe-cover" id="post-cover-box">{p?.cover ? <img src={`/img/${p.cover}`} alt="" /> : <small>Chưa có ảnh bìa</small>}</div>
               {hasImg
                 ? <label class="imp-drop post-cover-pick"><b>Chọn ảnh bìa</b><small data-empty="Ảnh ngang, tự nén khi tải lên">Ảnh ngang, tự nén khi tải lên</small><input type="file" id="post-cover-file" accept="image/*" /></label>
                 : <p class="imp-wait">Kho ảnh trên Cloudflare chưa bật nên chưa tải ảnh bìa được. Bài vẫn hiện với hình minh hoạ mặc định.</p>}

@@ -13,11 +13,10 @@
       "migrations_dir": "migrations"
     }
   ],
-  // TẠM TẮT: tài khoản cửa hàng chưa bật R2. Bật R2 trên trang Cloudflare, chạy
-  // npx wrangler r2 bucket create maylanhoto-images, rồi bỏ comment khối dưới và deploy lại
-  // "r2_buckets": [
-  //   { "binding": "IMAGES", "bucket_name": "maylanhoto-images" }
-  // ],
+  // Kho ảnh R2 (bật 07/12): ảnh sản phẩm, ảnh bài viết tải lên ở trang quản trị, phục vụ qua /img/<tên file>
+  "r2_buckets": [
+    { "binding": "IMAGES", "bucket_name": "maylanhoto-images" }
+  ],
   "vars": {
     "SITE_NAME": "maylanhoto.vn",
     "SITE_URL": "https://maylanhoto.vn",
@@ -47,6 +46,10 @@
       "name": "maylanhoto-web-test",
       "d1_databases": [
         { "binding": "DB", "database_name": "maylanhoto", "database_id": "63d89a9b-bbb8-4f7c-95b6-06c349a2ed1b", "migrations_dir": "migrations" }
+      ],
+      // Dùng chung kho ảnh với link khách
+      "r2_buckets": [
+        { "binding": "IMAGES", "bucket_name": "maylanhoto-images" }
       ],
       "vars": {
         "SITE_NAME": "maylanhoto.vn",

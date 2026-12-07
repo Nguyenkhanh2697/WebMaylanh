@@ -711,6 +711,8 @@ pub.get('/gio-hang', (c) => {
       <PageHead crumbs={[['Trang chủ', '/'], ['Giỏ hàng']]} title="Giỏ hàng" sub={quote ? 'Gửi danh sách phụ tùng cần mua, cửa hàng kiểm tra đúng xe, báo giá và phí giao hàng qua điện thoại hoặc Zalo.' : 'Kiểm tra sản phẩm và nhập thông tin nhận hàng.'} />
       <div class="co" id="co" data-mode={quote ? 'quote' : 'pay'}>
         <form id="checkout" class="co-main" novalidate>
+          {/* Ô bẫy chống bot: người thật không thấy, bot điền vào thì bị bỏ qua */}
+          <input name="website" class="hp" tabindex={-1} autocomplete="off" aria-hidden="true" />
           <section class="co-card">
             <h2><IconUser size={18} /> Thông tin liên hệ</h2>
             <label class="f-row"><span>Tên <i>*</i></span><input name="customer_name" placeholder="Nhập tên của bạn" required autocomplete="name" /></label>
@@ -741,6 +743,8 @@ pub.get('/gio-hang', (c) => {
   )
 })
 
+// Trang đơn mở được bằng mã đơn nên che bớt số điện thoại: 091****678
+const maskPhone = (p: string) => (p.length > 6 ? p.slice(0, 3) + '****' + p.slice(-3) : p)
 pub.get('/don-hang/:code', async (c) => {
   const order = await c.env.DB.prepare('SELECT * FROM orders WHERE code = ?').bind(c.req.param('code')).first<{
     id: number; code: string; total: number; status: string; customer_name: string; phone: string
@@ -758,7 +762,7 @@ pub.get('/don-hang/:code', async (c) => {
         <div class="done-icon"><IconCheck size={56} /></div>
         <h1>{quote ? 'Đã gửi yêu cầu báo giá' : 'Đặt hàng thành công'}</h1>
         <p>Cảm ơn {order.customer_name}. Mã {quote ? 'yêu cầu' : 'đơn'} của bạn: <b>{order.code}</b></p>
-        <p class="muted">{quote ? `Cửa hàng sẽ kiểm tra đúng xe và gọi lại số ${order.phone} để báo giá, phí giao hàng.` : 'Cửa hàng sẽ gọi xác nhận đơn hàng.'}</p>
+        <p class="muted">{quote ? `Cửa hàng sẽ kiểm tra đúng xe và gọi lại số ${maskPhone(order.phone)} để báo giá, phí giao hàng.` : 'Cửa hàng sẽ gọi xác nhận đơn hàng.'}</p>
         <div class="co-card done-items">
           {items.map((i) => (
             <div class="cl"><div class="cl-body"><b>{i.name}</b>{i.variant && <small>{i.variant}</small>}</div><span class="cl-qty">x{i.qty}</span><span class="cl-price">{formatVnd(i.price * i.qty)}</span></div>
@@ -786,8 +790,10 @@ pub.get('/yeu-cau-bao-gia', (c) => {
     <Layout env={c.env} title={`Yêu cầu báo giá – ${c.env.SITE_NAME}`} canonical="/yeu-cau-bao-gia">
       <PageHead crumbs={[['Trang chủ', '/'], ['Yêu cầu báo giá']]} title="Yêu cầu báo giá" sub="Không tìm thấy phụ tùng hoặc chưa chắc đúng xe? Gửi thông tin xe, cửa hàng tra mã và báo giá cho bạn." />
       {ok && <div class="notice-ok"><IconCheck size={22} /> Đã gửi yêu cầu. Cửa hàng sẽ gọi lại cho bạn sớm.</div>}
+      {c.req.query('loi') === 'nhieu' && <div class="notice-err">Bạn đã gửi nhiều yêu cầu trong thời gian ngắn. Vui lòng thử lại sau ít phút hoặc gọi {c.env.PHONE}.</div>}
       <div class="co">
         <form method="post" action="/api/quote" class="co-main" data-loader="Đang gửi yêu cầu…">
+          <input name="website" class="hp" tabindex={-1} autocomplete="off" aria-hidden="true" />
           <input type="hidden" name="product_sku" value={c.req.query('sku') || ''} />
           <section class="co-card">
             <h2><IconUser size={18} /> Thông tin liên hệ</h2>

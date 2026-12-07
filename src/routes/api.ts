@@ -3,6 +3,7 @@ import type { AppEnv } from '../lib/types'
 import { searchProducts } from '../lib/search'
 import { variantLabel } from '../lib/text'
 import { decodeVin } from '../lib/vin'
+import { clientIp, rateHit } from '../lib/security'
 
 export const api = new Hono<AppEnv>()
 
@@ -49,7 +50,7 @@ api.get('/search', async (c) => {
 
 // Tạo đơn hàng: giá luôn lấy lại từ cơ sở dữ liệu, không tin giá trình duyệt gửi lên
 api.post('/orders', async (c) => {
-  const body = await c.req.json<{
+  type OrderBody = {
     customer_name?: string
     phone?: string
     address?: string
@@ -57,9 +58,15 @@ api.post('/orders', async (c) => {
     email?: string
     note?: string
     items?: { id: number; qty: number }[]
-  }>()
-  const name = (body.customer_name || '').trim()
-  const phone = (body.phone || '').replace(/[^\d+]/g, '')
+    website?: string
+  }
+  const body: OrderBody = await c.req.json<OrderBody>().catch(() => ({}))
+  // Chống spam: tối đa 10 đơn / 10 phút / IP; ô bẫy "website" có chữ = bot
+  if ((await rateHit(c.env.DB, 'order:' + clientIp(c), 600)) > 10) return c.json({ error: 'Bạn gửi quá nhiều lần. Vui lòng thử lại sau ít phút hoặc gọi cửa hàng.' }, 429)
+  if (body.website) return c.json({ error: 'Không gửi được, vui lòng gọi cửa hàng.' }, 400)
+  const cut = (v: unknown, n: number) => String(v ?? '').trim().slice(0, n)
+  const name = cut(body.customer_name, 100)
+  const phone = (body.phone || '').replace(/[^\d+]/g, '').slice(0, 15)
   const items = (body.items || []).filter((i) => Number.isInteger(i.id) && i.qty > 0 && i.qty <= 99).slice(0, 50)
   if (!name || phone.length < 9) return c.json({ error: 'Vui lòng nhập họ tên và số điện thoại' }, 400)
   if (!items.length) return c.json({ error: 'Giỏ hàng trống' }, 400)
@@ -76,15 +83,17 @@ api.post('/orders', async (c) => {
   if (bad) return c.json({ error: `Sản phẩm ${bad.p?.name || ''} hiện không đặt online được, vui lòng gọi cửa hàng` }, 400)
 
   const total = lines.reduce((s, l) => s + l.p!.price! * l.i.qty, 0)
-  const code = 'DH' + Date.now().toString(36).toUpperCase() + Math.floor(Math.random() * 90 + 10)
+  // Mã đơn ngẫu nhiên (không đoán được từ thời gian), bỏ chữ dễ nhầm 0/O, 1/I
+  const ABC = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ'
+  const code = 'DH' + [...crypto.getRandomValues(new Uint8Array(8))].map((x) => ABC[x % 32]).join('')
 
   const order = await c.env.DB.prepare(
     'INSERT INTO orders (code, customer_name, phone, address, note, total) VALUES (?,?,?,?,?,?) RETURNING id',
   )
     .bind(
       code, name, phone,
-      [body.address, body.province].map((x) => (x || '').trim()).filter(Boolean).join(', ') || null,
-      [body.email ? `Email: ${body.email.trim()}` : '', (body.note || '').trim()].filter(Boolean).join(' · ') || null,
+      [cut(body.address, 300), cut(body.province, 60)].filter(Boolean).join(', ') || null,
+      [body.email ? `Email: ${cut(body.email, 120)}` : '', cut(body.note, 2000)].filter(Boolean).join(' · ') || null,
       total,
     )
     .first<{ id: number }>()
@@ -100,12 +109,16 @@ api.post('/orders', async (c) => {
 })
 
 api.post('/quote', async (c) => {
+  // Chống spam: tối đa 8 yêu cầu / 10 phút / IP; ô bẫy "website" có chữ = bot (giả vờ thành công)
+  if ((await rateHit(c.env.DB, 'quote:' + clientIp(c), 600)) > 8) return c.redirect('/yeu-cau-bao-gia?loi=nhieu', 303)
   const f = await c.req.parseBody()
-  const name = String(f.name || '').trim()
-  const phone = String(f.phone || '').trim()
+  if (f.website) return c.redirect('/yeu-cau-bao-gia?ok=1', 303)
+  const cut = (v: unknown, n: number) => String(v ?? '').trim().slice(0, n)
+  const name = cut(f.name, 100)
+  const phone = cut(f.phone, 20)
   if (!name || !phone) return c.text('Vui lòng nhập họ tên và số điện thoại', 400)
   await c.env.DB.prepare('INSERT INTO quote_requests (name, phone, vehicle, message, product_sku) VALUES (?,?,?,?,?)')
-    .bind(name, phone, [String(f.vehicle || ''), f.vin ? `Số khung: ${String(f.vin).toUpperCase()}` : ''].filter(Boolean).join(' · '), String(f.message || ''), String(f.product_sku || '') || null)
+    .bind(name, phone, [cut(f.vehicle, 200), f.vin ? `Số khung: ${cut(f.vin, 30).toUpperCase()}` : ''].filter(Boolean).join(' · '), cut(f.message, 2000), cut(f.product_sku, 100) || null)
     .run()
   return c.redirect('/yeu-cau-bao-gia?ok=1', 303)
 })

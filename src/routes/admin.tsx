@@ -1,5 +1,5 @@
 import { Hono } from 'hono'
-import { deleteCookie, getSignedCookie, setSignedCookie } from 'hono/cookie'
+import { deleteCookie, getSignedCookie } from 'hono/cookie'
 import type { FC } from 'hono/jsx'
 import type { AppEnv } from '../lib/types'
 import { hashPassword, randomSalt, verifyPassword } from '../lib/auth'
@@ -13,9 +13,10 @@ import { work } from './admin-work'
 import { accounts } from './admin-accounts'
 import { posts } from './admin-posts'
 import { canOpen, roleOf } from '../lib/roles'
+import { clientIp, lockedFor, rateClear, rateHit } from '../lib/security'
+import { COOKIE, SESSION_DAYS, startSession } from '../lib/session'
 
 export const admin = new Hono<AppEnv>()
-const COOKIE = 'mlot_admin'
 
 
 // Tạo tài khoản quản trị đầu tiên (chỉ mở khi chưa có tài khoản nào)
@@ -47,9 +48,10 @@ admin.post('/cai-dat', async (c) => {
 })
 
 // Sai mật khẩu: hiện lại form, báo đỏ dưới ô mật khẩu, giữ tên đăng nhập đã gõ
-const LoginPage: FC<{ username?: string; wrong?: boolean }> = ({ username = '', wrong }) => (
+const LoginPage: FC<{ username?: string; wrong?: boolean; locked?: number }> = ({ username = '', wrong, locked }) => (
   <AdminLayout title="Đăng nhập quản trị" sub="Quản lý sản phẩm, đơn hàng và yêu cầu báo giá của cửa hàng." bare>
     <form method="post" action="/admin/dang-nhap" class="form" data-loader="Đang đăng nhập…">
+      {locked ? <div class="notice-err">Đăng nhập sai quá nhiều lần. Vui lòng thử lại sau {locked} phút.</div> : null}
       <label class="f-row"><span>Tên đăng nhập <i>*</i></span><input name="username" value={username} required autocomplete="username" /></label>
       <label class="f-row"><span>Mật khẩu <i>*</i></span>
         <input name="password" type="password" required autocomplete="current-password" class={wrong ? 'is-invalid' : undefined} aria-invalid={wrong ? 'true' : undefined} autofocus={wrong} />
@@ -60,18 +62,25 @@ const LoginPage: FC<{ username?: string; wrong?: boolean }> = ({ username = '', 
   </AdminLayout>
 )
 admin.get('/dang-nhap', (c) => c.html(<LoginPage />))
+// Chặn dò mật khẩu: sai 5 lần / tài khoản hoặc 20 lần / IP trong 15 phút thì khoá 15 phút
+const LOGIN_WINDOW = 15 * 60
 admin.post('/dang-nhap', async (c) => {
   const f = await c.req.parseBody()
   // Tên đăng nhập là email: không phân biệt hoa thường, bỏ khoảng trắng thừa
+  const username = String(f.username || '').trim().slice(0, 200)
+  const kUser = 'login:u:' + username.toLowerCase(), kIp = 'login:ip:' + clientIp(c)
+  const locked = Math.max(await lockedFor(c.env.DB, kUser, 5), await lockedFor(c.env.DB, kIp, 20))
+  if (locked) return c.html(<LoginPage username={username} locked={locked} />, 429)
   const user = await c.env.DB.prepare('SELECT * FROM admins WHERE lower(username) = lower(?)')
-    .bind(String(f.username || '').trim())
+    .bind(username)
     .first<{ username: string; pass_hash: string; salt: string }>()
   if (!user || !(await verifyPassword(String(f.password || ''), user.salt, user.pass_hash))) {
-    return c.html(<LoginPage username={String(f.username || '')} wrong />, 401)
+    await rateHit(c.env.DB, kUser, LOGIN_WINDOW)
+    await rateHit(c.env.DB, kIp, LOGIN_WINDOW)
+    return c.html(<LoginPage username={username} wrong />, 401)
   }
-  await setSignedCookie(c, COOKIE, user.username, c.env.SESSION_SECRET, {
-    httpOnly: true, secure: new URL(c.req.url).protocol === 'https:', sameSite: 'Lax', path: '/admin', maxAge: 60 * 60 * 24 * 7,
-  })
+  await rateClear(c.env.DB, kUser)
+  await startSession(c, user.username, user.pass_hash)
   return c.redirect('/admin')
 })
 admin.get('/dang-xuat', (c) => {
@@ -81,10 +90,12 @@ admin.get('/dang-xuat', (c) => {
 
 // Các trang còn lại bắt buộc đăng nhập
 admin.use('*', async (c, next) => {
-  const user = await getSignedCookie(c, c.env.SESSION_SECRET, COOKIE)
-  // Tài khoản đã bị xoá thì phiên cũ cũng hết hiệu lực
-  const acc = user ? await c.env.DB.prepare('SELECT role FROM admins WHERE lower(username) = lower(?)').bind(user).first<{ role: string }>() : null
-  if (!acc) return c.req.path.includes('/api/') ? c.json({ error: 'Chưa đăng nhập' }, 401) : c.redirect('/admin/dang-nhap')
+  // Phiên = tên đăng nhập | thời điểm đăng nhập | dấu vân tay mật khẩu (ký bằng SESSION_SECRET).
+  // Hết hạn sau 7 ngày, tài khoản bị xoá hoặc đã đổi mật khẩu thì phiên cũ hết hiệu lực.
+  const [user, iat, fp] = String((await getSignedCookie(c, c.env.SESSION_SECRET, COOKIE)) || '').split('|')
+  const fresh = Number(iat) > 0 && Date.now() / 1000 - Number(iat) < SESSION_DAYS * 86400
+  const acc = user && fresh ? await c.env.DB.prepare('SELECT role, pass_hash FROM admins WHERE lower(username) = lower(?)').bind(user).first<{ role: string; pass_hash: string }>() : null
+  if (!acc || acc.pass_hash.slice(0, 16) !== fp) return c.req.path.includes('/api/') ? c.json({ error: 'Chưa đăng nhập' }, 401) : c.redirect('/admin/dang-nhap')
   c.set('admin', user as string)
   c.set('role', roleOf(acc.role))
   // Quyền Bán hàng: chặn các trang hàng hoá

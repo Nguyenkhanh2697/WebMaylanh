@@ -6,10 +6,20 @@ import { api } from './routes/api'
 import { admin } from './routes/admin'
 import { hidden, blockedFeature, OPEN_DATE } from './lib/flags'
 import { Layout } from './views/layout'
+import { CSP, sameOrigin } from './lib/security'
 
 const app = new Hono<AppEnv>()
 
 app.use('*', secureHeaders({ contentSecurityPolicy: undefined }))
+// Bảo mật (07/12): CSP, tắt quyền camera/micro/vị trí, trang quản trị không lưu bộ nhớ đệm, chặn gửi form từ trang khác
+app.use('*', async (c, next) => {
+  await next()
+  c.res.headers.set('Content-Security-Policy', CSP)
+  c.res.headers.set('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=()')
+  if (c.req.path.startsWith('/admin')) c.res.headers.set('Cache-Control', 'no-store')
+})
+app.use('/admin/*', sameOrigin)
+app.use('/api/*', sameOrigin)
 
 // Link chạy thử: chặn chức năng chưa tới hạn và không cho Google lập chỉ mục
 app.use('*', async (c, next) => {
