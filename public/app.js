@@ -17,6 +17,10 @@ const cart = {
   },
 }
 const vnd = (n) => (n == null ? 'Liên hệ' : n.toLocaleString('vi-VN') + ' đ')
+// Chế độ báo giá (body.mode-quote): món chưa có giá vẫn vào giỏ, hiện "Chờ báo giá"
+const quoteMode = () => document.body.classList.contains('mode-quote')
+const priceOf = (s) => (s === '' || s == null || isNaN(Number(s)) ? null : Number(s))
+const lineText = (p, qty) => (p == null ? 'Chờ báo giá' : vnd(p * qty))
 
 function updateBadge() {
   const el = document.getElementById('cart-count')
@@ -179,7 +183,7 @@ combo(modelSel)
 document.addEventListener('click', (e) => {
   const b = e.target.closest('[data-add]')
   if (!b) return
-  cart.add({ id: Number(b.dataset.add), name: b.dataset.name, label: '', price: Number(b.dataset.price), qty: 1 })
+  cart.add({ id: Number(b.dataset.add), name: b.dataset.name, label: '', price: priceOf(b.dataset.price), qty: 1 })
   const old = b.innerHTML
   b.textContent = 'Đã thêm ✓'
   setTimeout(() => (b.innerHTML = old), 1200)
@@ -210,8 +214,9 @@ if (product) {
       thumbs.appendChild(img)
     })
     const add = $('pv-add')
-    add.disabled = v.price == null || v.status === 'Hết hàng'
-    add.textContent = v.price == null ? 'Gọi để báo giá' : v.status === 'Hết hàng' ? 'Hết hàng' : 'Thêm vào giỏ'
+    const noPrice = v.price == null && !quoteMode()
+    add.disabled = noPrice || v.status === 'Hết hàng'
+    add.textContent = noPrice ? 'Gọi để báo giá' : v.status === 'Hết hàng' ? 'Hết hàng' : 'Thêm vào giỏ'
     // Nút theo nhóm: sáng nút đang chọn; làm mờ giá trị không có loại nào khớp với các nhóm còn lại
     document.querySelectorAll('.variant-btn').forEach((b) => {
       const g = b.dataset.group, val = b.dataset.value
@@ -258,8 +263,9 @@ if (cartBox) {
     const items = cart.get()
     const count = items.reduce((s, i) => s + i.qty, 0)
     document.getElementById('co-count').textContent = count + ' sản phẩm'
-    const total = items.reduce((s, i) => s + i.price * i.qty, 0)
-    document.getElementById('co-total').textContent = vnd(total)
+    const total = items.reduce((s, i) => s + (i.price ?? 0) * i.qty, 0)
+    const waiting = items.some((i) => i.price == null)
+    document.getElementById('co-total').textContent = waiting && !total ? 'Cửa hàng báo giá' : vnd(total) + (waiting ? ' + món chờ báo giá' : '')
     document.getElementById('co-submit').disabled = !items.length
     if (!items.length) {
       cartBox.innerHTML = '<div class="co-empty">Giỏ hàng đang trống.<br><a href="/tim-kiem">Tìm phụ tùng</a> hoặc <a href="/#tim-theo-xe">tìm theo xe</a></div>'
@@ -272,7 +278,7 @@ if (cartBox) {
       `<input type="number" min="1" max="99" value="${i.qty}" data-idx="${idx}" class="cart-qty" aria-label="Số lượng">` +
       `<button type="button" data-q="1" data-idx="${idx}" aria-label="Thêm 1">+</button></div>` +
       `<button type="button" class="cl-del" data-del="${idx}">Xoá</button></div></div>` +
-      `<span class="cl-price">${vnd(i.price * i.qty)}</span></div>`).join('')
+      `<span class="cl-price">${lineText(i.price, i.qty)}</span></div>`).join('')
   }
   const setQty = (idx, q) => { const items = cart.get(); if (!items[idx]) return; items[idx].qty = Math.min(99, Math.max(1, q || 1)); cart.set(items); render() }
   cartBox.addEventListener('change', (e) => { if (e.target.classList.contains('cart-qty')) setQty(Number(e.target.dataset.idx), Number(e.target.value)) })
@@ -574,7 +580,10 @@ document.addEventListener('click', (e) => {
   const b = e.target.closest('[data-cart]')
   if (!b) return
   if (document.body.classList.contains('hide-cart')) { toast('Giỏ hàng sẽ mở trên link chạy thử ngày 11/12'); return }
-  cart.add({ id: Number(b.dataset.cart), name: b.dataset.name, label: '', price: Number(b.dataset.price), qty: 1 })
+  const price = priceOf(b.dataset.price)
+  // Chưa có giá mà đang ở chế độ thanh toán: mở trang sản phẩm để gọi báo giá
+  if (price == null && !quoteMode()) { location.href = b.dataset.href; return }
+  cart.add({ id: Number(b.dataset.cart), name: b.dataset.name, label: '', price, qty: 1 })
   b.classList.add('added')
   toast('Đã thêm vào giỏ hàng')
   setTimeout(() => b.classList.remove('added'), 1200)

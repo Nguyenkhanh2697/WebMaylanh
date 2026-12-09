@@ -24,6 +24,11 @@ export function splitList(s: string | null | undefined): string[] {
     .filter(Boolean)
 }
 
+// Giá trong đơn: món chưa có giá được lưu 0 (chế độ báo giá) => hiện "Chờ báo giá"
+export function lineVnd(n: number | null | undefined): string {
+  return n ? formatVnd(n) : 'Chờ báo giá'
+}
+
 export function formatVnd(n: number | null | undefined): string {
   if (n == null) return 'Liên hệ'
   return n.toLocaleString('vi-VN') + ' đ'

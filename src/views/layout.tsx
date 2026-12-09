@@ -59,7 +59,7 @@ export const Layout: FC<LayoutProps> = ({ env, title, description, canonical, js
       <script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js');setTimeout(function(){document.documentElement.classList.add('reveal-all')},3000)" }} />
       {jsonLd && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />}
     </head>
-    <body class={[...[...hidden(env)].map((f) => 'hide-' + f), active ? 'page-' + active : ''].join(' ')}>
+    <body class={[...[...hidden(env)].map((f) => 'hide-' + f), active ? 'page-' + active : '', (env.CHECKOUT_MODE || 'quote') !== 'pay' ? 'mode-quote' : ''].join(' ')}>
       <header class="site-header">
         <div class="wrap header-row">
           <div class="header-left">
@@ -282,7 +282,8 @@ const fitLine = (h: SearchHit) => {
 
 export const ProductCard: FC<{ h: SearchHit }> = ({ h }) => {
   const fit = fitLine(h)
-  const canAdd = h.variants === 1 && h.min_price != null && h.in_stock
+  // Chưa có giá: chế độ báo giá vẫn thêm vào giỏ (app.js kiểm tra), chế độ thanh toán thì mở trang sản phẩm
+  const canAdd = h.variants === 1 && h.in_stock
   return (
     <div class="pcard">
       <div class="pcard-top">
@@ -299,7 +300,7 @@ export const ProductCard: FC<{ h: SearchHit }> = ({ h }) => {
         <span class="price">{h.variants > 1 && h.min_price != null ? <small>Từ </small> : ''}{h.min_price != null ? formatVnd(h.min_price).replace(' đ', 'đ') : 'Liên hệ'}</span>
         {/* Nút giỏ hàng cạnh giá: 1 loại có giá thì thêm thẳng vào giỏ; nhiều loại hoặc chưa có giá thì mở trang sản phẩm để chọn */}
         {canAdd ? (
-          <button type="button" class="btn-cart" data-cart={String(h.first_id)} data-name={h.name} data-price={String(h.min_price)} aria-label={`Thêm ${h.name} vào giỏ`} title="Thêm vào giỏ"><IconCart size={18} /></button>
+          <button type="button" class="btn-cart" data-cart={String(h.first_id)} data-name={h.name} data-price={h.min_price == null ? '' : String(h.min_price)} data-href={`/san-pham/${h.slug}`} aria-label={`Thêm ${h.name} vào giỏ`} title="Thêm vào giỏ"><IconCart size={18} /></button>
         ) : (
           <a class="btn-cart" href={`/san-pham/${h.slug}`} aria-label={h.in_stock ? (h.min_price == null ? 'Liên hệ báo giá' : 'Chọn loại') : 'Hết hàng'} title={h.in_stock ? (h.min_price == null ? 'Liên hệ báo giá' : 'Chọn loại để thêm vào giỏ') : 'Hết hàng'}><IconCart size={18} /></a>
         )}

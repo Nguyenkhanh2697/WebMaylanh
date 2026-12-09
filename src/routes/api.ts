@@ -79,10 +79,12 @@ api.post('/orders', async (c) => {
     .all<{ id: number; sku: string; name: string; brand: string | null; origin: string | null; voltage: string | null; style: string | null; price: number | null; status: string }>()
 
   const lines = items.map((i) => ({ i, p: products.find((p) => p.id === i.id) }))
-  const bad = lines.find((l) => !l.p || l.p.price == null || l.p.status === 'Hết hàng')
+  const quote = (c.env.CHECKOUT_MODE || 'quote') !== 'pay'
+  // Chế độ báo giá: món chưa có giá vẫn gửi được, cửa hàng gọi lại báo giá
+  const bad = lines.find((l) => !l.p || (l.p.price == null && !quote) || l.p.status === 'Hết hàng')
   if (bad) return c.json({ error: `Sản phẩm ${bad.p?.name || ''} hiện không đặt online được, vui lòng gọi cửa hàng` }, 400)
 
-  const total = lines.reduce((s, l) => s + l.p!.price! * l.i.qty, 0)
+  const total = lines.reduce((s, l) => s + (l.p!.price ?? 0) * l.i.qty, 0)
   // Mã đơn ngẫu nhiên (không đoán được từ thời gian), bỏ chữ dễ nhầm 0/O, 1/I
   const ABC = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ'
   const code = 'DH' + [...crypto.getRandomValues(new Uint8Array(8))].map((x) => ABC[x % 32]).join('')
@@ -101,7 +103,7 @@ api.post('/orders', async (c) => {
   await c.env.DB.batch(
     lines.map((l) =>
       c.env.DB.prepare('INSERT INTO order_items (order_id, product_id, sku, name, variant, price, qty) VALUES (?,?,?,?,?,?,?)').bind(
-        order!.id, l.p!.id, l.p!.sku, l.p!.name, variantLabel(l.p!), l.p!.price, l.i.qty,
+        order!.id, l.p!.id, l.p!.sku, l.p!.name, variantLabel(l.p!), l.p!.price ?? 0, l.i.qty,
       ),
     ),
   )

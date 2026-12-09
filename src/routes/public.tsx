@@ -7,7 +7,7 @@ import {
 } from '../views/icons'
 import { searchProducts, type SearchParams } from '../lib/search'
 import { decodeVin, modelKey } from '../lib/vin'
-import { formatVnd, slugify, variantLabel } from '../lib/text'
+import { formatVnd, lineVnd, slugify, variantLabel } from '../lib/text'
 import { renderPostBody } from '../lib/post-body'
 import { raw } from 'hono/html'
 
@@ -765,9 +765,9 @@ pub.get('/don-hang/:code', async (c) => {
         <p class="muted">{quote ? `Cửa hàng sẽ kiểm tra đúng xe và gọi lại số ${maskPhone(order.phone)} để báo giá, phí giao hàng.` : 'Cửa hàng sẽ gọi xác nhận đơn hàng.'}</p>
         <div class="co-card done-items">
           {items.map((i) => (
-            <div class="cl"><div class="cl-body"><b>{i.name}</b>{i.variant && <small>{i.variant}</small>}</div><span class="cl-qty">x{i.qty}</span><span class="cl-price">{formatVnd(i.price * i.qty)}</span></div>
+            <div class="cl"><div class="cl-body"><b>{i.name}</b>{i.variant && <small>{i.variant}</small>}</div><span class="cl-qty">x{i.qty}</span><span class="cl-price">{lineVnd(i.price * i.qty)}</span></div>
           ))}
-          <div class="co-total"><span>Tạm tính</span><b>{formatVnd(order.total)}</b></div>
+          <div class="co-total"><span>Tạm tính</span><b>{lineVnd(order.total)}</b></div>
         </div>
         {!quote && order.status === 'Chờ thanh toán' && (
           <div class="qr-box">

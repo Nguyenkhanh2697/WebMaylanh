@@ -7,7 +7,7 @@ import { Hono } from 'hono'
 import type { Context } from 'hono'
 import type { FC } from 'hono/jsx'
 import type { AppEnv, Env } from '../lib/types'
-import { formatVnd } from '../lib/text'
+import { formatVnd, lineVnd } from '../lib/text'
 import {
   orderStatuses, QUOTE_STATUSES, QUOTE_HANDLED, findStatus, vnTime, ago, ageMinutes, RANGES, zaloLink,
   type StatusDef,
@@ -360,7 +360,7 @@ work.get('/don-hang', async (c) => {
                     {o.n_items > 1 && <small class="ad-muted">+ {o.n_items - 1} sản phẩm khác</small>}
                     {o.staff_note && <small class="wk-lastnote" title={o.staff_note}><IconNote size={13} /> {o.staff_note}</small>}
                   </td>
-                  <td data-label="Tổng tiền" class="ad-num"><b>{formatVnd(o.total)}</b></td>
+                  <td data-label="Tổng tiền" class="ad-num"><b>{lineVnd(o.total)}</b></td>
                   <td data-label="Thời gian"><Wait t={o.created_at} open={o.status === first} /></td>
                   <td data-label="Trạng thái"><StatusSelect kind="order" id={o.id} name={`đơn ${o.code}`} cur={o.status} list={list} /></td>
                   <td class="wk-actions"><Contact phone={o.phone} /><a href={`${base}/${o.id}`} class="ad-btn wk-open">Chi tiết</a></td>
@@ -434,13 +434,13 @@ work.get('/don-hang/:id{[0-9]+}', async (c) => {
                 {items.results.map((i) => (
                   <tr>
                     <td><b>{i.name}</b><small class="ad-muted"><a href={`/admin/san-pham?q=${encodeURIComponent(i.sku)}`} class="ad-code">{i.sku}</a>{i.variant ? ' · ' + i.variant : ''}</small></td>
-                    <td class="ad-num">{formatVnd(i.price)}</td>
+                    <td class="ad-num">{lineVnd(i.price)}</td>
                     <td class="ad-num">{i.qty}</td>
-                    <td class="ad-num"><b>{formatVnd(i.price * i.qty)}</b></td>
+                    <td class="ad-num"><b>{lineVnd(i.price * i.qty)}</b></td>
                   </tr>
                 ))}
               </tbody>
-              <tfoot><tr><td colspan={3}>Tạm tính <small class="ad-muted">(chưa gồm phí giao)</small></td><td class="ad-num wk-total">{formatVnd(o.total)}</td></tr></tfoot>
+              <tfoot><tr><td colspan={3}>Tạm tính <small class="ad-muted">(chưa gồm phí giao)</small></td><td class="ad-num wk-total">{lineVnd(o.total)}</td></tr></tfoot>
             </table>
             <p class="ad-note"><a href={`/don-hang/${o.code}`} target="_blank" rel="noopener"><IconExternal size={14} /> Xem trang khách nhìn thấy</a></p>
           </section>

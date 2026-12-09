@@ -32,7 +32,7 @@
     // search = tìm kiếm, catalog = danh mục + trang sản phẩm, posts = bài viết, pages = trang chính sách (gửi 04/12) · cart = giỏ hàng, đặt hàng (gửi 11/12) · vin = tìm theo số khung (17/12) · quote = yêu cầu báo giá, admin = trang quản trị (04/12)
     // 30/11: mở sớm tìm kiếm + trang sản phẩm (search, catalog) để khách test với dữ liệu thật, theo ý anh Khánh
     // 07/12: mở bài viết, trang chính sách, báo giá, quản trị theo lịch 04/12 (đã tạo 2 tài khoản quản trị trước khi mở)
-    "HIDE": "cart,vin",
+    "HIDE": "vin",
     // Giỏ hàng: "quote" = gửi yêu cầu báo giá, không thanh toán trên web (theo ý khách 21/11); "pay" = đặt hàng + COD/QR
     "CHECKOUT_MODE": "quote",
     // Google Sheet "Mẫu nhập Web" của cửa hàng: trang Nhập dữ liệu đọc thẳng từ link này (đổi link ngay trên trang cũng được)
@@ -62,7 +62,7 @@
         "BANK_ACCOUNT": "000000000",
         "BANK_ACCOUNT_NAME": "TEN CHU TAI KHOAN",
         // 01/12: mở tìm kiếm + trang sản phẩm giống link khách để test
-        "HIDE": "cart,vin",
+        "HIDE": "vin",
         "CHECKOUT_MODE": "quote",
         "SHEET_URL": "https://docs.google.com/spreadsheets/d/1kbUBxtBuMsxezHWoehhQ4Z28vroBevQOadsxWO_YiRQ/edit"
       }
