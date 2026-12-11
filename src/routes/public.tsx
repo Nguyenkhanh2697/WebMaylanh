@@ -9,6 +9,7 @@ import { searchProducts, type SearchParams } from '../lib/search'
 import { decodeVin, modelKey } from '../lib/vin'
 import { formatVnd, lineVnd, slugify, variantLabel } from '../lib/text'
 import { renderPostBody } from '../lib/post-body'
+import { isMainHost } from '../lib/flags'
 import { raw } from 'hono/html'
 
 export const pub = new Hono<AppEnv>()
@@ -825,7 +826,10 @@ pub.get('/yeu-cau-bao-gia', (c) => {
   )
 })
 
-pub.get('/robots.txt', (c) => c.text(`User-agent: *\nDisallow: /admin\nDisallow: /gio-hang\nSitemap: ${c.env.SITE_URL}/sitemap.xml\n`))
+// Ngoài tên miền chính (link workers.dev, link test) thì chặn hết, tránh Google lập chỉ mục bản thử
+pub.get('/robots.txt', (c) => c.text(isMainHost(c.env, c.req.url)
+  ? `User-agent: *\nDisallow: /admin\nDisallow: /gio-hang\nSitemap: ${c.env.SITE_URL}/sitemap.xml\n`
+  : 'User-agent: *\nDisallow: /\n'))
 
 pub.get('/sitemap.xml', async (c) => {
   const { results } = await c.env.DB.prepare('SELECT slug, MAX(updated_at) AS u FROM products GROUP BY slug').all<{ slug: string; u: string }>()

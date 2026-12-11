@@ -4,7 +4,7 @@ import type { AppEnv } from './lib/types'
 import { pub } from './routes/public'
 import { api } from './routes/api'
 import { admin } from './routes/admin'
-import { hidden, blockedFeature, OPEN_DATE } from './lib/flags'
+import { hidden, blockedFeature, OPEN_DATE, isMainHost } from './lib/flags'
 import { Layout } from './views/layout'
 import { CSP, sameOrigin } from './lib/security'
 
@@ -17,6 +17,7 @@ app.use('*', async (c, next) => {
   c.res.headers.set('Content-Security-Policy', CSP)
   c.res.headers.set('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=()')
   if (c.req.path.startsWith('/admin')) c.res.headers.set('Cache-Control', 'no-store')
+  if (!isMainHost(c.env, c.req.url)) c.res.headers.set('X-Robots-Tag', 'noindex, nofollow')
 })
 app.use('/admin/*', sameOrigin)
 app.use('/api/*', sameOrigin)

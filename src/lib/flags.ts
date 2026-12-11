@@ -32,3 +32,10 @@ export const blockedFeature = (env: Env, path: string): Feature | undefined => {
   const h = hidden(env)
   return (Object.keys(BLOCKED) as Feature[]).find((f) => h.has(f) && BLOCKED[f].test(path))
 }
+
+// Chỉ tên miền chính (SITE_URL, kèm www.) mới cho Google lập chỉ mục. Link workers.dev, link test, máy cá nhân luôn noindex
+// để bản thử không trùng nội dung với web cũ trên maylanhoto.vn (khách chưa chuyển tên miền, 11/12).
+export function isMainHost(env: { SITE_URL: string }, url: string): boolean {
+  const main = new URL(env.SITE_URL).hostname.replace(/^www\./, '')
+  return new URL(url).hostname.replace(/^www\./, '') === main
+}
