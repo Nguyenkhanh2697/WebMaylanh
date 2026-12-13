@@ -39,6 +39,8 @@ export const AdminLayout: FC<Props> = ({ title, sub, active, v, bare, actions, c
       <meta name="robots" content="noindex" />
       <title>{title} – Quản trị DQT</title>
       <link rel="icon" href="/logo-mark.svg" />
+      <link rel="preconnect" href="https://fonts.googleapis.com" />
+      <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,400..700;1,14..32,700&display=swap" />
       <link rel="stylesheet" href="/style.css" />
       <script src="/forms.js" defer></script>
     </head>

@@ -51,7 +51,7 @@ export const Layout: FC<LayoutProps> = ({ env, title, description, canonical, js
       <meta property="og:title" content={title} />
       {description && <meta property="og:description" content={description} />}
       <link rel="preconnect" href="https://fonts.googleapis.com" />
-      <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;0,800;1,800&display=swap" />
+      <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,400..700;1,14..32,700&display=swap" />
       <link rel="icon" type="image/svg+xml" href="/logo-mark.svg" />
       <meta property="og:image" content={env.SITE_URL + '/logo.svg'} />
       <link rel="stylesheet" href="/style.css" />
