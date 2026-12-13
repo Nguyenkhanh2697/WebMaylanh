@@ -1754,3 +1754,8 @@ h1,h2,h3,.hero-title strong,.sec-title,.page-title{letter-spacing:-.022em}
 .st-open.is-off{visibility:hidden}
 .st-foot{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
 @media (max-width:600px){.st-row{grid-template-columns:36px minmax(0,1fr)}.st-ic{width:36px;height:36px}.st-open{grid-column:2;height:auto;margin-top:-6px;justify-self:start;padding:0;border:0;background:none;font-size:13px}.st-open.is-off{display:none}}
+
+/* 13/12 (3): logo chìm thành 1 dải DQT lặp lại chạy ngang giữa ảnh danh mục, thay 1 logo to ở giữa.
+   public/wm-band.svg = logo-mark có thêm lề 2 bên để các chữ DQT cách đều nhau */
+.cat-ph:not(.cat-ph-ic)::after{left:0;right:0;top:50%;bottom:auto;width:auto;aspect-ratio:auto;height:9%;transform:translateY(-50%);background:url(/wm-band.svg) 50% 50%/auto 100% space no-repeat;opacity:.2}
+@media (max-width:720px){.cat-ph:not(.cat-ph-ic)::after{height:11%;opacity:.24}}
