@@ -5,7 +5,7 @@ import type { SearchHit } from '../lib/search'
 import { formatVnd } from '../lib/text'
 import {
   IconSnow, IconCar, IconPhone, IconCart, IconSearch, IconBarcode, IconEngine,
-  IconMail, IconPin, IconZalo, IconFacebook, IconYoutube,
+  IconMail, IconPin, IconZalo, IconFacebook, IconYoutube, IconTiktok,
 } from './icons'
 import { ZoomLock } from './zoom-lock'
 
@@ -77,7 +77,7 @@ export const Layout: FC<LayoutProps> = ({ env, title, description, canonical, js
           </div>
           <div class="header-actions">
             <a href="/#tim-theo-xe" class="hdr-search" aria-label="Tìm phụ tùng" data-focus-search><IconSearch size={20} /></a>
-            <a href="/#tim-theo-xe" class="pill-link"><IconCar size={16} /> Tra phụ tùng theo Hãng xe / Đời xe</a>
+            <a href="/#tim-theo-xe" class="pill-link"><IconCar size={16} /> Tra phụ tùng theo Hãng xe / Năm sản xuất</a>
             <a href={`tel:${env.PHONE}`} class="hotline">
               <span class="hotline-icon"><IconPhone size={18} /></span>
               <span><small>Hotline</small><b>{formatPhone(env.PHONE)}</b></span>
@@ -136,8 +136,10 @@ export const Layout: FC<LayoutProps> = ({ env, title, description, canonical, js
             <a href="/" class="footer-logo"><img src="/logo.svg" alt="DQT – maylanhoto.vn" width="120" height="75" /></a>
             <p>Chuyên lốc lạnh, dàn nóng, dàn lạnh, quạt giải nhiệt và linh kiện điều hoà ô tô chính hãng cho các dòng xe tại Việt Nam.</p>
             <div class="socials">
-              <a href="#" aria-label="Facebook"><IconFacebook size={30} /></a>
-              <a href="#" aria-label="YouTube"><IconYoutube size={30} /></a>
+              {/* Link mạng xã hội đặt trong wrangler.jsonc (FACEBOOK_URL, YOUTUBE_URL, TIKTOK_URL); trống thì ẩn */}
+              {env.FACEBOOK_URL && <a href={env.FACEBOOK_URL} target="_blank" rel="noopener" aria-label="Facebook"><IconFacebook size={30} /></a>}
+              {env.YOUTUBE_URL && <a href={env.YOUTUBE_URL} target="_blank" rel="noopener" aria-label="YouTube"><IconYoutube size={30} /></a>}
+              {env.TIKTOK_URL && <a href={env.TIKTOK_URL} target="_blank" rel="noopener" aria-label="TikTok"><IconTiktok size={30} /></a>}
               <a href={`https://zalo.me/${env.ZALO}`} target="_blank" rel="noopener" aria-label="Zalo"><IconZalo size={30} /></a>
             </div>
           </div>
@@ -245,9 +247,9 @@ export const SearchPanel: FC<{
           <label><span>Tên xe</span>
             <select name="model" id="vf-model" data-selected={values.model || ''}><option value="">Chọn tên xe</option></select>
           </label>
-          <label><span>Đời xe</span>
+          <label><span>Năm sản xuất</span>
             <select name="year">
-              <option value="">Chọn đời xe</option>
+              <option value="">Chọn năm sản xuất</option>
               {years.map((y) => <option value={String(y)} selected={values.year === String(y)}>{y}</option>)}
             </select>
           </label>
@@ -277,7 +279,7 @@ export const SearchPanel: FC<{
 const fitLine = (h: SearchHit) => {
   if (!h.fit_make) return null
   const to = h.fit_to ?? new Date().getFullYear()
-  return { car: `${h.fit_make} ${h.fit_model}`, years: `(Đời ${h.fit_from} - ${to})` }
+  return { car: `${h.fit_make} ${h.fit_model}`, years: `(Năm ${h.fit_from} - ${to})` }
 }
 
 export const ProductCard: FC<{ h: SearchHit }> = ({ h }) => {

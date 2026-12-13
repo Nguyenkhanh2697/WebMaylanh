@@ -120,9 +120,9 @@ pub.get('/', async (c) => {
     cta: 'Tra cứu theo xe', href: '#tim-theo-xe',
     points: ['Tìm chính xác phụ tùng', 'Hàng chính hãng & OEM', 'Giao hàng toàn quốc'],
   }
-  const slides: { line1: string; line2: string; sub?: string; points?: string[]; cta: string; href: string; external?: boolean; bg: string; bgMobile: string; bgPos?: string; bgPosMobile?: string }[] = [
+  const slides: { brand?: boolean; line1: string; line2: string; sub?: string; points?: string[]; cta: string; href: string; external?: boolean; bg: string; bgMobile: string; bgPos?: string; bgPosMobile?: string }[] = [
     {
-      line1: 'DQT –', line2: 'PHỤ TÙNG ĐIỀU HÒA Ô TÔ',
+      brand: true, line1: 'DQT', line2: 'PHỤ TÙNG ĐIỀU HÒA Ô TÔ',
       sub: 'Tìm đúng phụ tùng điều hòa cho xế yêu của bạn.',
       cta: 'Tìm theo xe', href: '#tim-theo-xe',
       ...BG,
@@ -163,7 +163,7 @@ pub.get('/', async (c) => {
               <div class="hero-slides">
                 {slides.map((s, i) => (
                   <div class={i === 0 ? 'hero-slide is-active' : 'hero-slide'} role="group" aria-roledescription="slide" aria-label={`${i + 1} / ${slides.length}`} aria-hidden={i === 0 ? 'false' : 'true'}>
-                    <h2 class="hero-title"><span>{s.line1}</span><strong>{s.line2}</strong></h2>
+                    <h2 class={s.brand ? 'hero-title is-brand' : 'hero-title'}><span>{s.line1}</span><strong>{s.line2}</strong></h2>
                     {s.sub && <p class="hero-sub">{s.sub}</p>}
                     {s.points && <ul class="hero-sub hero-list">{s.points.map((t) => <li>{t}</li>)}</ul>}
                     <a href={s.href} class="hero-slide-cta" {...(s.external ? { target: '_blank', rel: 'noopener' } : { 'data-focus-search': '' })}>{s.cta} <IconArrow size={16} /></a>
@@ -669,14 +669,14 @@ pub.get('/san-pham/:slug', async (c) => {
             <div class="table-scroll">
             <table class="fit-table stack-table">
               <thead>
-                <tr><th>Hãng</th><th>Dòng xe</th><th>Đời</th><th>Nhiên liệu</th><th>Dung tích</th><th>Ghi chú</th></tr>
+                <tr><th>Hãng</th><th>Dòng xe</th><th>Năm sản xuất</th><th>Nhiên liệu</th><th>Dung tích</th><th>Ghi chú</th></tr>
               </thead>
               <tbody>
                 {fits.map((f) => (
                   <tr>
                     <td data-label="Hãng">{f.make}</td>
                     <td data-label="Dòng xe"><b>{f.model}</b></td>
-                    <td data-label="Đời">{f.year_from}–{f.year_to ?? 'nay'}</td>
+                    <td data-label="Năm sản xuất">{f.year_from}–{f.year_to ?? 'nay'}</td>
                     <td data-label="Nhiên liệu">{f.fuel || 'Tất cả'}</td>
                     <td data-label="Dung tích">{f.engine || 'Tất cả'}</td>
                     <td data-label="Ghi chú">{f.note}</td>
@@ -719,7 +719,7 @@ pub.get('/gio-hang', (c) => {
             <label class="f-row"><span>Tên <i>*</i></span><input name="customer_name" placeholder="Nhập tên của bạn" required autocomplete="name" /></label>
             <label class="f-row"><span>Số điện thoại <i>*</i></span><input name="phone" placeholder="Ví dụ: 0912345678" required inputmode="tel" autocomplete="tel" /></label>
             <label class="f-row"><span>Địa chỉ <em>(Không bắt buộc)</em></span><input name="address" placeholder="Số nhà, đường, phường/xã, tỉnh/thành…" autocomplete="street-address" /></label>
-            <label class="f-row"><span>Ghi chú <em>(Tuỳ chọn)</em></span><textarea name="note" rows={3} placeholder={quote ? 'Ghi chú thêm về yêu cầu báo giá: dòng xe, đời xe, số khung…' : 'Ghi chú cho đơn hàng'}></textarea></label>
+            <label class="f-row"><span>Ghi chú <em>(Tuỳ chọn)</em></span><textarea name="note" rows={3} placeholder={quote ? 'Ghi chú thêm về yêu cầu báo giá: dòng xe, năm sản xuất, số khung…' : 'Ghi chú cho đơn hàng'}></textarea></label>
           </section>
           {!quote && (
             <section class="co-card">
@@ -805,7 +805,7 @@ pub.get('/yeu-cau-bao-gia', (c) => {
           </section>
           <section class="co-card">
             <h2><IconCar size={18} /> Thông tin xe và phụ tùng</h2>
-            <label class="f-row"><span>Xe của bạn</span><input name="vehicle" placeholder="Hãng, dòng xe, đời xe. Ví dụ: Toyota Vios 2018" value={c.req.query('vehicle') || ''} /></label>
+            <label class="f-row"><span>Xe của bạn</span><input name="vehicle" placeholder="Hãng, dòng xe, năm sản xuất. Ví dụ: Toyota Vios 2018" value={c.req.query('vehicle') || ''} /></label>
             <label class="f-row"><span>Số khung <em>(nếu có)</em></span><input name="vin" placeholder="17 ký tự trên giấy đăng ký xe" value={c.req.query('vin') || ''} class="upper" /></label>
             <label class="f-row"><span>Cần phụ tùng gì?</span><textarea name="message" rows={4} placeholder="Ví dụ: dàn nóng, lốc lạnh… hoặc mô tả tình trạng xe"></textarea></label>
             {c.req.query('sku') && <p class="muted">Sản phẩm đang xem: <b>{c.req.query('sku')}</b></p>}

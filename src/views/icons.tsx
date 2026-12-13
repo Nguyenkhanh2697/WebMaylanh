@@ -138,6 +138,13 @@ export const IconFacebook: FC<{ size?: number }> = ({ size = 22 }) => (
     <path d="M13.2 19v-6h2l.3-2.4h-2.3V9.2c0-.7.2-1.2 1.2-1.2h1.2V5.9c-.2 0-.9-.1-1.8-.1-1.8 0-3 1.1-3 3.1v1.7H8.8V13h2V19z" fill="#fff" />
   </svg>
 )
+export const IconTiktok: FC<{ size?: number }> = ({ size = 22 }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true">
+    <circle cx="12" cy="12" r="12" fill="#111" />
+    <path d="M13.6 5.5h2.1c.2 1.5 1.2 2.6 2.7 2.8v2.1c-1 0-2-.3-2.7-.8v4.6a4 4 0 1 1-4-4v2.1a1.9 1.9 0 1 0 1.9 1.9z" fill="#fff" />
+  </svg>
+)
+
 export const IconYoutube: FC<{ size?: number }> = ({ size = 22 }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true">
     <circle cx="12" cy="12" r="12" fill="#ff0000" />

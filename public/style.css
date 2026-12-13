@@ -1604,3 +1604,17 @@ body.admin .notice-ok::after,body.admin .ad-alert.good::after{background:#2e7d4f
 .post-editor.is-over{border-color:#2e7d4f;box-shadow:0 0 0 4px rgba(46,125,79,.18)}
 .pe-cover.is-over{border-color:#2e7d4f;border-style:solid;background:#eef6f1}
 .imp-dir{align-self:center;color:#2e7d4f;font-weight:700;font-size:14px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+
+/* Góp ý 13/12 */
+.co-empty b{color:var(--ink,#16261c)}
+.co-steps{text-align:left;margin:12px auto 0;padding-left:22px;max-width:340px;line-height:1.7;color:var(--ink,#16261c);font-size:14.5px}
+.co-sample-h{margin:16px 0 8px;font-size:13px;text-align:left}
+.co-sample{opacity:.55;text-align:left;pointer-events:none;border:1.5px dashed #b9d5c2;border-radius:12px;padding:10px}
+@media (max-width:720px){
+  /* Đầu trang điện thoại chỉ để chữ DQT, không đè kính lúp */
+  .header-row .brand-text{display:none}
+  .header-row .brand-logo{height:40px}
+  /* Banner điện thoại: dòng chữ lớn luôn 1 dòng, tự co theo bề ngang máy */
+  .hero-mob .hero-title strong{white-space:nowrap;font-size:min(50px,calc((100vw - 34px) / 9.8))}
+  .hero-mob .hero-title.is-brand span{font-size:min(84px,calc((100vw - 34px) / 4.6));line-height:.95;letter-spacing:1px}
+}

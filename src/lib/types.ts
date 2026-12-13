@@ -7,6 +7,10 @@ export type Env = {
   SITE_URL: string
   PHONE: string
   ZALO: string
+  // Link mạng xã hội (để trống thì ẩn biểu tượng)
+  FACEBOOK_URL?: string
+  YOUTUBE_URL?: string
+  TIKTOK_URL?: string
   EMAIL: string
   ADDRESS: string
   BANK_ID: string

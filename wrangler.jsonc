@@ -22,6 +22,10 @@
     "SITE_URL": "https://maylanhoto.vn",
     "PHONE": "0963916379",
     "ZALO": "0963916379",
+    // Link mạng xã hội: điền link là biểu tượng tự hiện ở chân trang, để trống thì ẩn
+    "FACEBOOK_URL": "",
+    "YOUTUBE_URL": "",
+    "TIKTOK_URL": "",
     "EMAIL": "maylanhotovn79@gmail.com",
     "ADDRESS": "Số 37 phố Đồng Nhân, Phường Hai Bà Trưng, TP Hà Nội",
     // Thông tin nhận tiền QR: cửa hàng cung cấp (Điều 9 hợp đồng)
@@ -56,6 +60,10 @@
         "SITE_URL": "https://maylanhoto.vn",
         "PHONE": "0963916379",
         "ZALO": "0963916379",
+    // Link mạng xã hội: điền link là biểu tượng tự hiện ở chân trang, để trống thì ẩn
+    "FACEBOOK_URL": "",
+    "YOUTUBE_URL": "",
+    "TIKTOK_URL": "",
         "EMAIL": "maylanhotovn79@gmail.com",
         "ADDRESS": "Số 37 phố Đồng Nhân, Phường Hai Bà Trưng, TP Hà Nội",
         "BANK_ID": "VPB",

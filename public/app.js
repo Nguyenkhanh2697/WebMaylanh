@@ -268,7 +268,14 @@ if (cartBox) {
     document.getElementById('co-total').textContent = waiting && !total ? 'Cửa hàng báo giá' : vnd(total) + (waiting ? ' + món chờ báo giá' : '')
     document.getElementById('co-submit').disabled = !items.length
     if (!items.length) {
-      cartBox.innerHTML = '<div class="co-empty">Giỏ hàng đang trống.<br><a href="/tim-kiem">Tìm phụ tùng</a> hoặc <a href="/#tim-theo-xe">tìm theo xe</a></div>'
+      // Góp ý 13/12: giỏ trống vẫn cho thấy đơn trông thế nào + cách thêm hàng
+      cartBox.innerHTML = '<div class="co-empty"><b>Giỏ hàng đang trống</b>' +
+        '<ol class="co-steps"><li><a href="/tim-kiem">Tìm phụ tùng</a> hoặc <a href="/#tim-theo-xe">tìm theo xe</a></li>' +
+        '<li>Vào sản phẩm, chọn loại, bấm <b>Thêm vào giỏ</b></li><li>Điền tên, số điện thoại bên ' + (matchMedia('(max-width:900px)').matches ? 'trên' : 'trái') + ' rồi bấm gửi</li></ol>' +
+        '<p class="co-sample-h">Sản phẩm thêm vào sẽ hiện như sau:</p>' +
+        '<div class="cl co-sample" aria-hidden="true"><span class="cl-thumb">Lốc<em>1</em></span><div class="cl-body"><b>Lốc lạnh Isuzu D-Max</b><small>Denso · Nhật · 12V</small>' +
+        '<div class="cl-ctl"><span class="qty-step sm"><button type="button" tabindex="-1">−</button><input value="1" tabindex="-1" readonly><button type="button" tabindex="-1">+</button></span><span class="cl-del">Xoá</span></div></div>' +
+        '<span class="cl-price">' + (quote ? 'Chờ báo giá' : '4.500.000 đ') + '</span></div></div>'
       return
     }
     cartBox.innerHTML = items.map((i, idx) =>
