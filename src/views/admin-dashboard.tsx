@@ -4,7 +4,7 @@ import type { FC } from 'hono/jsx'
 import type { Env } from '../lib/types'
 import { formatVnd } from '../lib/text'
 import {
-  IconCart, IconChat, IconClock, IconMoney, IconBox, IconChart, IconDatabase, IconRocket, IconPhone, IconArrow, IconCheck,
+  IconCart, IconChat, IconClock, IconMoney, IconBox, IconChart, IconDatabase, IconRocket, IconPhone, IconArrow, IconCheck, IconTick,
 } from './icons'
 
 const VN = "'+7 hours'"
@@ -234,7 +234,7 @@ export const Dashboard: FC<{ d: DashData; quoteMode: boolean }> = ({ d, quoteMod
           <ul class="ad-steps">
             {steps.map((s) => (
               <li class={s.done ? 'done' : undefined}>
-                <span class="ad-step-dot">{s.done ? <IconCheck size={14} /> : ''}</span>
+                <span class="ad-step-dot">{s.done ? <IconTick size={14} /> : ''}</span>
                 <a href={s.href}>{s.label}</a>
               </li>
             ))}

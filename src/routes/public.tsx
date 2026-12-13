@@ -2,7 +2,7 @@ import { Hono } from 'hono'
 import type { AppEnv, Env, Fitment, Product } from '../lib/types'
 import { Layout, SearchPanel, ProductGrid, ProductSlider, PageHead, MAIN_CATEGORIES, PRICE_RANGES, priceRange } from '../views/layout'
 import {
-  IconCheck, IconChevron, IconRefresh, IconArrow, IconShield, IconUser, IconTruck, IconBadge, IconWrench, IconZalo,
+  IconCheck, IconTick, IconChevron, IconRefresh, IconArrow, IconShield, IconUser, IconTruck, IconBadge, IconWrench, IconZalo,
   PartCompressor, PartCondenser, PartEvaporator, PartFan, PartBlower, IconCar, IconGrid, IconPhone, IconCart, IconMail,
 } from '../views/icons'
 import { searchProducts, type SearchParams } from '../lib/search'
@@ -156,7 +156,7 @@ pub.get('/', async (c) => {
               <h1 class="hero-title"><span>{desk.line1}</span><strong>{desk.line2}</strong></h1>
               <p class="hero-sub">{desk.sub}</p>
               <a href={desk.href} class="hero-slide-cta" data-focus-search>{desk.cta} <IconArrow size={16} /></a>
-              <ul class="hero-points-row">{desk.points.map((t) => <li>✓ {t}</li>)}</ul>
+              <ul class="hero-points-row">{desk.points.map((t) => <li><IconTick size={15} /> {t}</li>)}</ul>
             </div>
             {/* Điện thoại: 3 slide chuyển cảnh */}
             <div class="hero-mob" aria-roledescription="carousel">
@@ -241,7 +241,7 @@ pub.get('/', async (c) => {
           ].map(([Ic, t, s, href]: any) => (
             <a href={href} class="feature">
               <span class="f-icon"><Ic size={22} /></span>
-              <span><b>{t} <IconChevron size={13} /></b><small>{s} <IconChevron size={11} /></small></span>
+              <span><b>{t}</b><small>{s}</small></span>
             </a>
           ))}
         </div>

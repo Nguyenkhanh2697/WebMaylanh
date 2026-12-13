@@ -63,6 +63,7 @@ Biến `HIDE` trong `wrangler.jsonc` điều khiển phần nào được mở (
 - 10/12: theo ý anh Khánh **mở giỏ hàng sớm 1 ngày** (`HIDE` = `vin`). Cả 183 sản phẩm chưa có giá nên chế độ `quote` cho phép thêm món chưa có giá vào giỏ (thẻ SP, trang SP, API); dòng đơn lưu giá 0, hiện "Chờ báo giá" (`lineVnd` trong `src/lib/text.ts`); `body.mode-quote` báo cho `app.js`. Chế độ `pay` vẫn chặn món chưa có giá.
 - 11/12: khách **chưa muốn trỏ tên miền maylanhoto.vn** sang web mới cho tới khi test ổn hẳn. Mọi tên miền khác `SITE_URL` (workers.dev, link test, máy) luôn `X-Robots-Tag: noindex` và robots.txt `Disallow: /` (`isMainHost` trong `src/lib/flags.ts`), kể cả khi `HIDE` rỗng.
 - 13/12 (góp ý nhóm Zalo): điện thoại đầu trang chỉ hiện chữ DQT (≤720px ẩn chữ MAYLANHOTO.VN, trước đè lên kính lúp); banner điện thoại slide 1: "DQT" to, "PHỤ TÙNG ĐIỀU HÒA Ô TÔ" luôn 1 dòng, tự co theo màn hình (class `is-brand`); đổi "Đời xe" → "Năm sản xuất" ở bộ lọc, thẻ SP, bảng xe lắp được (cột Excel giữ nguyên); mạng xã hội chân trang theo `FACEBOOK_URL`, `YOUTUBE_URL`, `TIKTOK_URL` trong `wrangler.jsonc` (chưa có link thì biểu tượng vẫn hiện nhưng bấm không đi đâu, chờ cửa hàng gửi link).
+- 13/12: thay toàn bộ icon tự vẽ bằng bộ **Lucide** (ISC, nét 1.75) và logo Facebook/YouTube/TikTok gốc từ **Simple Icons** (CC0) trong `src/views/icons.tsx`; 5 ô danh mục dùng Lucide engine/heater/air-vent/fan/wind (chưa có ảnh sản phẩm thật); bỏ nền tròn gradient (ô icon phẳng #f2f6f3), bỏ chấm tròn ở dải cam kết, dấu ✓ banner thành icon.
 
 ## Triển khai
 

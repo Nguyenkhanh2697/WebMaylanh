@@ -1615,3 +1615,13 @@ body.admin .notice-ok::after,body.admin .ad-alert.good::after{background:#2e7d4f
   .hero-mob .hero-title.is-brand span{font-size:min(84px,calc((100vw - 34px) / 4.6));line-height:.95;letter-spacing:1px}
 }
 .socials .soon{cursor:default}
+
+/* 13/12: icon kiểu web lớn – phẳng, không gradient, không viền tròn nhựa */
+.cat-ic{width:64px;height:64px;border-radius:14px;background:#f2f6f3;border:0;color:var(--navy-dd)}
+.cat-card:hover .cat-ic{transform:none;background:#e6efe9}
+.cat-card.all .cat-ic{background:var(--navy);color:#fff}
+@media (max-width:720px){.cat-ic{width:52px;height:52px;border-radius:12px}.cat-ic svg{width:28px;height:28px}.cat-card.all .cat-ic svg{width:24px;height:24px}}
+.f-icon{width:40px;height:40px;border-radius:10px;background:#f2f6f3;border:0;color:var(--navy-dd)}
+.help-photo{background:#2e6b45;border-radius:10px}
+.hero-points-row li{display:inline-flex;align-items:center;gap:5px}
+.socials a{display:grid;place-items:center;line-height:0}
