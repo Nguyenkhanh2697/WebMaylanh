@@ -1731,3 +1731,10 @@ h1,h2,h3,.hero-title strong,.sec-title,.page-title{letter-spacing:-.022em}
   .hero-mob .hero-title.is-brand strong{font-size:min(38px,calc((100vw - 34px) / 10.6));font-weight:700;line-height:1.15;letter-spacing:-.02em}
   .hero-mob .is-brand-sub{white-space:nowrap;font-size:min(17px,calc((100vw - 34px) / 23));margin-top:8px}
 }
+/* Bộ lọc xe: bắt buộc chọn Hãng, Tên xe, Năm sản xuất mới bấm được "Xem phụ tùng" (13/12) */
+.sp-filter .req{font-style:normal;color:#d93025;font-weight:700;margin-left:1px}
+[data-vf-submit][aria-disabled="true"]{background:#9fb5a7;border-color:#9fb5a7;color:#fff;cursor:not-allowed;box-shadow:none;transform:none}
+[data-vf-submit][aria-disabled="true"]:hover{background:#9fb5a7}
+.sp-filter-row label.is-missing select,.sp-filter-row label.is-missing .cbx-input{border-color:#d93025!important;box-shadow:0 0 0 3px rgba(217,48,37,.12)!important;animation:vf-shake .35s}
+.sp-filter-row label.is-missing>span{color:#d93025}
+@keyframes vf-shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}

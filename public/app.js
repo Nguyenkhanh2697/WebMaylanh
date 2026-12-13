@@ -64,6 +64,7 @@ async function loadModels() {
   if (!makeSel || !modelSel) return
   const make = makeSel.value
   await fetchInto(modelSel, make && '/api/models?make=' + encodeURIComponent(make), 'Chọn tên xe')
+  typeof vfCheck === 'function' && vfCheck()
   loadEngines()
 }
 async function loadEngines() {
@@ -71,6 +72,29 @@ async function loadEngines() {
   const make = makeSel.value, model = modelSel.value
   const url = '/api/engines?make=' + encodeURIComponent(make) + '&model=' + encodeURIComponent(model)
   await fetchInto(engineSel, make && url, 'Chọn động cơ')
+}
+// Nút "Xem phụ tùng" chỉ bấm được khi đã chọn đủ Hãng xe, Tên xe, Năm sản xuất (13/12)
+const yearSel = document.getElementById('vf-year')
+const vfBtn = document.querySelector('[data-vf-submit]')
+const vfNeed = () => [makeSel, modelSel, yearSel].filter((s) => s && !s.value)
+function vfCheck() {
+  if (!vfBtn) return
+  const ok = vfNeed().length === 0
+  vfBtn.setAttribute('aria-disabled', ok ? 'false' : 'true')
+  vfBtn.title = ok ? '' : 'Chọn Hãng xe, Tên xe và Năm sản xuất trước'
+  ;[makeSel, modelSel, yearSel].forEach((s) => s && s.value && s.closest('label')?.classList.remove('is-missing'))
+}
+if (vfBtn) {
+  ;[makeSel, modelSel, yearSel].forEach((s) => s && s.addEventListener('change', vfCheck))
+  vfBtn.form.addEventListener('submit', (e) => {
+    const miss = vfNeed()
+    if (!miss.length) return
+    e.preventDefault()
+    e.stopImmediatePropagation()
+    miss.forEach((s) => { const l = s.closest('label'); l.classList.remove('is-missing'); void l.offsetWidth; l.classList.add('is-missing') })
+    miss[0].focus()
+  })
+  vfCheck()
 }
 if (makeSel) {
   makeSel.addEventListener('change', () => { modelSel.dataset.selected = ''; engineSel && (engineSel.dataset.selected = ''); loadModels() })
