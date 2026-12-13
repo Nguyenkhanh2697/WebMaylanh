@@ -1724,3 +1724,10 @@ h1,h2,h3,.hero-title strong,.sec-title,.page-title{letter-spacing:-.022em}
 .hero-list li+li{margin-top:8px}
 .hero-list .hp-ic{width:28px;height:28px}
 @media (min-width:1280px){.hero-points-row{flex-wrap:nowrap;white-space:nowrap;gap:10px 22px;width:max-content;max-width:none}}
+/* Slide 1 điện thoại (13/12): khối thương hiệu – DQT lớn, "Phụ tùng điều hòa ô tô" và câu phụ luôn 1 dòng, tự co theo bề ngang máy */
+@media (max-width:720px){
+  .hero-mob .hero-title.is-brand{gap:6px}
+  .hero-mob .hero-title.is-brand span{font-size:min(80px,calc((100vw - 34px) / 4.6));font-weight:700;line-height:.92;letter-spacing:-.035em}
+  .hero-mob .hero-title.is-brand strong{font-size:min(38px,calc((100vw - 34px) / 10.6));font-weight:700;line-height:1.15;letter-spacing:-.02em}
+  .hero-mob .is-brand-sub{white-space:nowrap;font-size:min(17px,calc((100vw - 34px) / 23));margin-top:8px}
+}
