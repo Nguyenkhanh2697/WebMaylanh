@@ -52,12 +52,6 @@ const CAT_ICONS: Record<string, any> = {
   'Quạt dàn nóng': PartFan,
   'Quạt dàn lạnh': PartBlower,
 }
-// Ảnh thật cửa hàng gửi 13/12 (public/cats). Danh mục chưa có ảnh thì dùng icon
-const CAT_PHOTOS: Record<string, string> = {
-  'Lốc điều hoà': '/cats/loc.jpg',
-  'Dàn nóng': '/cats/dan-nong.jpg',
-  'Dàn lạnh': '/cats/dan-lanh.jpg',
-}
 const CAT_SHORT: Record<string, string> = { 'Lốc điều hoà': 'Lốc lạnh' }
 
 // Ảnh bìa bài viết: chưa có ảnh thì dùng tạm ảnh phụ tùng trong public/banners/.
@@ -211,16 +205,14 @@ pub.get('/', async (c) => {
             const Ic = CAT_ICONS[cat]
             return (
               <a href={`/tim-kiem?category=${encodeURIComponent(cat)}#san-pham`} class="cat-card">
-                {CAT_PHOTOS[cat]
-                  ? <span class="cat-ph"><img src={CAT_PHOTOS[cat]} alt={cat} width="240" height="240" loading="lazy" /></span>
-                  : <span class="cat-ph cat-ph-ic"><Ic size={40} /></span>}
+                <span class="cat-ic"><Ic size={46} /></span>
                 <b>{CAT_SHORT[cat] || cat}</b>
                 <small>{catCount[cat] ? `${catCount[cat]} sản phẩm` : 'Đang cập nhật'}</small>
               </a>
             )
           })}
           <a href="/tim-kiem" class="cat-card all">
-            <span class="cat-ph cat-ph-ic"><IconGrid size={34} /></span>
+            <span class="cat-ic"><IconGrid size={30} /></span>
             <b>Tất cả</b>
             <small>{catTotal} sản phẩm</small>
           </a>
