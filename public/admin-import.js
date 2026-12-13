@@ -8,7 +8,8 @@ const PRODUCT_COLS = {
   'Xuất xứ': 'origin',
   'Điện áp': 'voltage',
   'Kiểu / Kích cỡ': 'style',
-  'Mã OEM (chính hãng)': 'oem_codes',
+  'Mã OEM': 'oem_codes',
+  'Mã OEM (chính hãng)': 'oem_codes', // tên cột cũ trong file mẫu, vẫn nhận
   'Mã tương đương': 'equiv_codes',
   'Giá bán (đ)': 'price',
   'Tình trạng': 'status',

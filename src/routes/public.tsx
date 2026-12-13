@@ -100,7 +100,7 @@ const PriceChips = ({ base, current, total }: { base: Record<string, string>; cu
 )
 
 // Icon cho từng ý ở banner theo nội dung (không dùng dấu tích chung)
-const pointIcon = (t: string) => /giao hàng/i.test(t) ? IconTruck : /chính hãng|OEM/i.test(t) ? IconShield : /mát/i.test(t) ? IconSnow : /tìm/i.test(t) ? IconSearch : IconBadge
+const pointIcon = (t: string) => /giao hàng/i.test(t) ? IconTruck : /chất lượng|OEM/i.test(t) ? IconShield : /mát/i.test(t) ? IconSnow : /tìm/i.test(t) ? IconSearch : IconBadge
 
 pub.get('/', async (c) => {
   const q = c.req.query()
@@ -129,7 +129,7 @@ pub.get('/', async (c) => {
     line1: 'Chuyên cung cấp phụ tùng', line2: 'Điều hòa các dòng xe',
     sub: 'Đầy đủ lốc lạnh, dàn nóng, dàn lạnh, quạt giải nhiệt cho xe du lịch, xe tải, đầu kéo và máy công trình. Chuẩn thông số – Đúng mã phụ tùng.',
     cta: 'Tra cứu theo xe', href: '#tim-theo-xe',
-    points: ['Tìm chính xác phụ tùng', 'Hàng chính hãng & OEM', 'Giao hàng toàn quốc'],
+    points: ['Tìm chính xác phụ tùng', 'Chất lượng đảm bảo', 'Giao hàng toàn quốc'],
   }
   const slides: { brand?: boolean; line1: string; line2: string; sub?: string; points?: string[]; cta: string; href: string; external?: boolean; bg: string; bgMobile: string; bgPos?: string; bgPosMobile?: string }[] = [
     {
@@ -152,7 +152,7 @@ pub.get('/', async (c) => {
     },
   ]
   return c.html(
-    <Layout env={c.env} active="home" full title={`${c.env.SITE_NAME} – Phụ tùng điều hoà ô tô chính hãng`} description="Lốc lạnh, dàn nóng, dàn lạnh, quạt dàn nóng, quạt dàn lạnh chính hãng. Tra đúng phụ tùng theo hãng xe, đời xe, động cơ hoặc số khung (VIN)." canonical="/">
+    <Layout env={c.env} active="home" full title={`${c.env.SITE_NAME} – Phụ tùng điều hoà ô tô`} description="Lốc lạnh, dàn nóng, dàn lạnh, quạt dàn nóng, quạt dàn lạnh. Tra đúng phụ tùng theo hãng xe, đời xe, động cơ hoặc số khung (VIN)." canonical="/">
       <section class="hero" data-hero aria-label="Banner">
         <div class="hero-bgs" aria-hidden="true">
           {slides.map((s, i) => (
@@ -238,7 +238,7 @@ pub.get('/', async (c) => {
       <section class="wrap block" id="san-pham">
         <div class="list-card">
           <div class="list-head">
-            <h2 class="bar-title">{params.category ? `Danh sách ${params.category.toLowerCase()} chính hãng` : 'Danh sách phụ tùng điều hòa chính hãng'}</h2>
+            <h2 class="bar-title">{params.category ? `Danh sách ${params.category.toLowerCase()}` : 'Danh sách phụ tùng điều hòa'}</h2>
             <span class="pc-count">{result.total} sản phẩm</span>
           </div>
           {result.hits.length ? <ProductSlider hits={result.hits} moreHref={`/tim-kiem?${allQs}`} moreLabel={`Xem tất cả ${result.total} sản phẩm`} /> : (
@@ -250,7 +250,7 @@ pub.get('/', async (c) => {
       <section class="wrap">
         <div class="features">
           {[
-            [IconShield, 'Sản phẩm chính hãng', 'Cam kết chất lượng', '/trang/chinh-sach-bao-hanh'],
+            [IconShield, 'Đúng mã, đúng xe', 'Tư vấn kỹ trước khi giao', '/trang/chinh-sach-bao-hanh'],
             [IconUser, 'Tư vấn chuyên nghiệp', 'Đúng sản phẩm - đúng xe', `https://zalo.me/${c.env.ZALO}`],
             [IconTruck, 'Giao hàng toàn quốc', 'Nhanh chóng - An toàn', '/trang/chinh-sach-van-chuyen'],
             [IconBadge, 'Bảo hành rõ ràng', 'Hỗ trợ đổi trả', '/trang/chinh-sach-doi-tra'],
@@ -505,7 +505,7 @@ pub.get('/gioi-thieu', async (c) => {
   ).first<{ p: number; m: number; k: number }>()
   const stats: [number, string][] = [[s?.p ?? 0, 'sản phẩm'], [s?.m ?? 0, 'hãng xe'], [s?.k ?? 0, 'danh mục']]
   const promises = [
-    { icon: <IconShield size={18} />, t: 'Sản phẩm chính hãng', d: 'Cam kết chất lượng' },
+    { icon: <IconShield size={18} />, t: 'Đúng mã, đúng xe', d: 'Tư vấn kỹ trước khi giao' },
     { icon: <IconUser size={18} />, t: 'Tư vấn chuyên nghiệp', d: 'Đúng sản phẩm – đúng xe' },
     { icon: <IconTruck size={18} />, t: 'Giao hàng toàn quốc', d: 'Nhanh chóng – An toàn' },
     { icon: <IconBadge size={18} />, t: 'Bảo hành rõ ràng', d: 'Hỗ trợ đổi trả' },
@@ -671,7 +671,7 @@ pub.get('/san-pham/:slug', async (c) => {
             <a class="pd-quote" href={`/yeu-cau-bao-gia?sku=${encodeURIComponent(data[0].sku)}`}>Chưa chắc đúng xe? Gửi yêu cầu tư vấn →</a>
           </div>
           <ul class="pd-trust">
-            <li><IconShield size={18} /> Hàng chính hãng, đúng mã</li>
+            <li><IconShield size={18} /> Đúng mã, đúng thông số</li>
             <li><IconBadge size={18} /> Bảo hành theo chính sách</li>
             <li><IconTruck size={18} /> Giao hàng toàn quốc</li>
             <li><IconUser size={18} /> Tư vấn đúng xe miễn phí</li>

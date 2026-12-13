@@ -134,7 +134,7 @@ export const Layout: FC<LayoutProps> = ({ env, title, description, canonical, js
         <div class="wrap footer-grid">
           <div class="f-brand">
             <a href="/" class="footer-logo"><img src="/logo.svg" alt="DQT – maylanhoto.vn" width="120" height="75" /></a>
-            <p>Chuyên lốc lạnh, dàn nóng, dàn lạnh, quạt giải nhiệt và linh kiện điều hoà ô tô chính hãng cho các dòng xe tại Việt Nam.</p>
+            <p>Chuyên lốc lạnh, dàn nóng, dàn lạnh, quạt giải nhiệt và linh kiện điều hoà ô tô cho các dòng xe tại Việt Nam.</p>
             <div class="socials">
               {/* Link mạng xã hội đặt trong wrangler.jsonc (FACEBOOK_URL, YOUTUBE_URL, TIKTOK_URL); chưa có link thì vẫn hiện biểu tượng nhưng bấm không đi đâu */}
               {([['Facebook', env.FACEBOOK_URL, IconFacebook], ['YouTube', env.YOUTUBE_URL, IconYoutube], ['TikTok', env.TIKTOK_URL, IconTiktok]] as const).map(([name, url, Icon]) =>
@@ -179,7 +179,7 @@ export const Layout: FC<LayoutProps> = ({ env, title, description, canonical, js
           </div>
         </div>
         <div class="wrap footer-bottom">
-          <span>© {new Date().getFullYear()} MAYLANHOTO.VN – Phụ tùng điều hoà ô tô chính hãng</span>
+          <span>© {new Date().getFullYear()} MAYLANHOTO.VN – Phụ tùng điều hoà ô tô</span>
           <span>Giao hàng toàn quốc • Tra đúng mã theo xe</span>
         </div>
       </footer>
