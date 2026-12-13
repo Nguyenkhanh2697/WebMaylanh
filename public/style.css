@@ -1759,3 +1759,29 @@ h1,h2,h3,.hero-title strong,.sec-title,.page-title{letter-spacing:-.022em}
    public/wm-band.svg = logo-mark có thêm lề 2 bên để các chữ DQT cách đều nhau */
 .cat-ph:not(.cat-ph-ic)::after{left:0;right:0;top:50%;bottom:auto;width:auto;aspect-ratio:auto;height:9%;transform:translateY(-50%);background:url(/wm-band.svg) 50% 50%/auto 100% space no-repeat;opacity:.2}
 @media (max-width:720px){.cat-ph:not(.cat-ph-ic)::after{height:11%;opacity:.24}}
+
+/* 13/12 (góp ý Zalo): đầu trang điện thoại có lại chữ MAYLANHOTO.VN cạnh logo, không đè nút.
+   Menu | Logo + MAYLANHOTO.VN (trái) | Tìm · Gọi · Giỏ (phải). Chữ tự co theo bề ngang máy */
+@media (max-width:720px){
+  .header-row{grid-template-columns:40px minmax(0,1fr) 36px 36px 36px;gap:2px;padding:9px 6px 9px 4px}
+  .menu-btn{grid-column:1}
+  .header-row .brand{grid-column:2;justify-self:start;gap:6px;min-width:0;padding:0 4px 0 2px}
+  .header-left .hdr-search{grid-column:3}
+  .header-actions .hotline{grid-column:4}
+  .header-actions .cart-btn{grid-column:5}
+  .menu-btn,.header-left .hdr-search,.header-actions .hotline,.header-actions .cart-btn{width:36px;height:42px}
+  .menu-btn{width:40px}
+  .header-left .hdr-search svg{width:21px;height:21px}
+  .header-actions .hotline-icon svg,.header-actions .cart-btn svg{width:21px;height:21px}
+  .header-row .brand-logo{height:27px;flex:none}
+  .header-row .brand-text{display:flex;min-width:0}
+  .header-row .brand-name{font-size:clamp(12px,calc((100vw - 250px) / 8.4),19px);padding-right:2px;letter-spacing:-.01em;white-space:nowrap;line-height:1}
+  .header-row .brand-sub{display:none}
+}
+@media (max-width:330px){.header-row .brand-text{display:none}}
+
+/* 13/12 (góp ý Zalo): chữ DQT slide 1 nhỏ lại cho vừa mắt, "Phụ tùng điều hòa ô tô" là dòng chính */
+@media (max-width:720px){
+  .hero-mob .hero-title.is-brand{gap:4px}
+  .hero-mob .hero-title.is-brand span{font-size:min(26px,calc((100vw - 34px) / 13));line-height:1;letter-spacing:.06em;color:#fff}
+}
