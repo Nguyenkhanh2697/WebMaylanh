@@ -36,7 +36,7 @@ const IconChevronRight = () => (
 
 const mapUrl = (address: string) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`
 
-const formatPhone = (p: string) => p.replace(/^(\d{4})(\d{3})(\d+)$/, '$1 $2 $3')
+export const formatPhone = (p: string) => p.replace(/^(\d{4})(\d{3})(\d+)$/, '$1 $2 $3')
 
 export const Layout: FC<LayoutProps> = ({ env, title, description, canonical, jsonLd, noindex, active, full, children }) => (
   <html lang="vi">

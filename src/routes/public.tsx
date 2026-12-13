@@ -1,8 +1,8 @@
 import { Hono } from 'hono'
 import type { AppEnv, Env, Fitment, Product } from '../lib/types'
-import { Layout, SearchPanel, ProductGrid, ProductSlider, PageHead, MAIN_CATEGORIES, PRICE_RANGES, priceRange } from '../views/layout'
+import { Layout, formatPhone, SearchPanel, ProductGrid, ProductSlider, PageHead, MAIN_CATEGORIES, PRICE_RANGES, priceRange } from '../views/layout'
 import {
-  IconCheck, IconTick, IconChevron, IconRefresh, IconArrow, IconShield, IconUser, IconTruck, IconBadge, IconWrench, IconZalo,
+  IconCheck, IconTick, IconHeadset, IconChevron, IconRefresh, IconArrow, IconShield, IconUser, IconTruck, IconBadge, IconWrench, IconZalo,
   PartCompressor, PartCondenser, PartEvaporator, PartFan, PartBlower, IconCar, IconGrid, IconPhone, IconCart, IconMail,
 } from '../views/icons'
 import { searchProducts, type SearchParams } from '../lib/search'
@@ -194,13 +194,16 @@ pub.get('/', async (c) => {
         <SearchPanel makes={makes} categories={categories} values={q} quick={quick} />
         <aside class="help-card">
           <div class="help-inner">
-            <div class="help-photo" aria-hidden="true"><IconCar size={54} /></div>
+            <div class="help-photo" aria-hidden="true"><IconHeadset size={30} /><i class="help-dot"></i></div>
             <div>
               <h3>Không chắc chắn? Hãy để chúng tôi hỗ trợ!</h3>
               <p>Gửi thông tin xe, nhân viên sẽ kiểm tra và tư vấn giúp bạn lựa chọn đúng phụ tùng.</p>
             </div>
           </div>
-          <a href={`https://zalo.me/${c.env.ZALO}`} target="_blank" rel="noopener" class="btn-zalo-pill"><IconZalo size={24} /> Tư vấn qua Zalo</a>
+          <div class="help-actions">
+            <a href={`https://zalo.me/${c.env.ZALO}`} target="_blank" rel="noopener" class="btn-zalo-pill"><IconZalo size={24} /> Tư vấn qua Zalo</a>
+            <a href={`tel:${c.env.PHONE}`} class="help-phone"><IconPhone size={15} /> {formatPhone(c.env.PHONE)}</a>
+          </div>
         </aside>
       </section>
 

@@ -1648,3 +1648,10 @@ body.admin .notice-ok::after,body.admin .ad-alert.good::after{background:#2e7d4f
 .cat-ph:not(.cat-ph-ic) img{padding:10%}
 .cat-ph:not(.cat-ph-ic)::after{left:50%;top:50%;right:auto;bottom:auto;width:58%;transform:translate(-50%,-50%);opacity:.16}
 .cat-ph:not(.cat-ph-ic)::after{opacity:.2}
+/* Ô hỗ trợ: tai nghe nét mảnh trên nền tròn nhạt + chấm "đang trực", thêm hotline (13/12) */
+.help-photo{position:relative;width:64px;height:64px;border-radius:50%;background:#fff;border:1px solid #cfe5d7;color:var(--navy-dd);box-shadow:none}
+.help-dot{position:absolute;right:3px;bottom:3px;width:13px;height:13px;border-radius:50%;background:#22a55a;border:2.5px solid #fff}
+.help-actions{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 16px}
+.help-phone{display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:14px;color:var(--navy-dd)}
+.help-phone:hover{text-decoration:underline}
+@media (max-width:720px){.help-phone{display:none}.help-actions{flex:none}}
