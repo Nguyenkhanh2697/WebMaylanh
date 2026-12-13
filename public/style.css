@@ -1714,3 +1714,13 @@ body{font-feature-settings:"cv11","ss03"}
 h1,h2,h3,.hero-title strong,.sec-title,.page-title{letter-spacing:-.022em}
 /* Mã sản phẩm / mã tương đương dùng Inter số đều nhau thay chữ máy đánh chữ (số khung VIN vẫn giữ chữ đều ô) */
 .oem,.pd-meta b,.pd-codes{font-family:"Inter",system-ui,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:0}
+/* Ý ở banner: icon riêng từng ý trong ô tròn mờ, bỏ dấu tích và gạch | */
+.hero-points-row{gap:10px 26px;font-size:14px;font-weight:500}
+.hero-points-row li+li::before{content:none}
+.hero-points-row li{gap:9px}
+.hp-ic{width:30px;height:30px;flex:none;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.1);box-shadow:inset 0 0 0 1px rgba(255,255,255,.22);color:#8fd3a8}
+.hero-list li{padding-left:0;display:flex;align-items:center;gap:9px}
+.hero-list li::before,.hero-mob .hero-list li::before{content:none}
+.hero-list li+li{margin-top:8px}
+.hero-list .hp-ic{width:28px;height:28px}
+@media (min-width:1280px){.hero-points-row{flex-wrap:nowrap;white-space:nowrap;gap:10px 22px;width:max-content;max-width:none}}

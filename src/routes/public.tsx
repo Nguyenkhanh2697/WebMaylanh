@@ -2,7 +2,7 @@ import { Hono } from 'hono'
 import type { AppEnv, Env, Fitment, Product } from '../lib/types'
 import { Layout, formatPhone, SearchPanel, ProductGrid, ProductSlider, PageHead, MAIN_CATEGORIES, PRICE_RANGES, priceRange } from '../views/layout'
 import {
-  IconCheck, IconTick, IconHeadset, IconChevron, IconRefresh, IconArrow, IconShield, IconUser, IconTruck, IconBadge, IconWrench, IconZalo,
+  IconCheck, IconHeadset, IconSearch, IconSnow, IconChevron, IconRefresh, IconArrow, IconShield, IconUser, IconTruck, IconBadge, IconWrench, IconZalo,
   PartCompressor, PartCondenser, PartEvaporator, PartFan, PartBlower, IconCar, IconGrid, IconPhone, IconCart, IconMail,
 } from '../views/icons'
 import { searchProducts, type SearchParams } from '../lib/search'
@@ -99,6 +99,9 @@ const PriceChips = ({ base, current, total }: { base: Record<string, string>; cu
   </div>
 )
 
+// Icon cho từng ý ở banner theo nội dung (không dùng dấu tích chung)
+const pointIcon = (t: string) => /giao hàng/i.test(t) ? IconTruck : /chính hãng|OEM/i.test(t) ? IconShield : /mát/i.test(t) ? IconSnow : /tìm/i.test(t) ? IconSearch : IconBadge
+
 pub.get('/', async (c) => {
   const q = c.req.query()
   const params = readParams(q)
@@ -164,7 +167,7 @@ pub.get('/', async (c) => {
               <h1 class="hero-title"><span>{desk.line1}</span><strong>{desk.line2}</strong></h1>
               <p class="hero-sub">{desk.sub}</p>
               <a href={desk.href} class="hero-slide-cta" data-focus-search>{desk.cta} <IconArrow size={16} /></a>
-              <ul class="hero-points-row">{desk.points.map((t) => <li><IconTick size={15} /> {t}</li>)}</ul>
+              <ul class="hero-points-row">{desk.points.map((t) => { const Ic = pointIcon(t); return <li><span class="hp-ic"><Ic size={16} /></span>{t}</li> })}</ul>
             </div>
             {/* Điện thoại: 3 slide chuyển cảnh */}
             <div class="hero-mob" aria-roledescription="carousel">
@@ -173,7 +176,7 @@ pub.get('/', async (c) => {
                   <div class={i === 0 ? 'hero-slide is-active' : 'hero-slide'} role="group" aria-roledescription="slide" aria-label={`${i + 1} / ${slides.length}`} aria-hidden={i === 0 ? 'false' : 'true'}>
                     <h2 class={s.brand ? 'hero-title is-brand' : 'hero-title'}><span>{s.line1}</span><strong>{s.line2}</strong></h2>
                     {s.sub && <p class="hero-sub">{s.sub}</p>}
-                    {s.points && <ul class="hero-sub hero-list">{s.points.map((t) => <li>{t}</li>)}</ul>}
+                    {s.points && <ul class="hero-sub hero-list">{s.points.map((t) => { const Ic = pointIcon(t); return <li><span class="hp-ic"><Ic size={15} /></span>{t}</li> })}</ul>}
                     <a href={s.href} class="hero-slide-cta" {...(s.external ? { target: '_blank', rel: 'noopener' } : { 'data-focus-search': '' })}>{s.cta} <IconArrow size={16} /></a>
                   </div>
                 ))}
