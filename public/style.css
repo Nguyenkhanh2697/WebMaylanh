@@ -1644,3 +1644,7 @@ body.admin .notice-ok::after,body.admin .ad-alert.good::after{background:#2e7d4f
 .cat-ph:not(.cat-ph-ic) img{padding:8% 10% 20%}
 .cat-ph:not(.cat-ph-ic)::after{right:7%;bottom:5%;width:20%;opacity:.6}
 .cat-ph:not(.cat-ph-ic) img{position:absolute;inset:0;width:100%;height:100%}
+/* 13/12 (2): logo chìm DQT ở giữa ảnh, to và mờ */
+.cat-ph:not(.cat-ph-ic) img{padding:10%}
+.cat-ph:not(.cat-ph-ic)::after{left:50%;top:50%;right:auto;bottom:auto;width:58%;transform:translate(-50%,-50%);opacity:.16}
+.cat-ph:not(.cat-ph-ic)::after{opacity:.2}
