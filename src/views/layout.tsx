@@ -136,10 +136,12 @@ export const Layout: FC<LayoutProps> = ({ env, title, description, canonical, js
             <a href="/" class="footer-logo"><img src="/logo.svg" alt="DQT – maylanhoto.vn" width="120" height="75" /></a>
             <p>Chuyên lốc lạnh, dàn nóng, dàn lạnh, quạt giải nhiệt và linh kiện điều hoà ô tô chính hãng cho các dòng xe tại Việt Nam.</p>
             <div class="socials">
-              {/* Link mạng xã hội đặt trong wrangler.jsonc (FACEBOOK_URL, YOUTUBE_URL, TIKTOK_URL); trống thì ẩn */}
-              {env.FACEBOOK_URL && <a href={env.FACEBOOK_URL} target="_blank" rel="noopener" aria-label="Facebook"><IconFacebook size={30} /></a>}
-              {env.YOUTUBE_URL && <a href={env.YOUTUBE_URL} target="_blank" rel="noopener" aria-label="YouTube"><IconYoutube size={30} /></a>}
-              {env.TIKTOK_URL && <a href={env.TIKTOK_URL} target="_blank" rel="noopener" aria-label="TikTok"><IconTiktok size={30} /></a>}
+              {/* Link mạng xã hội đặt trong wrangler.jsonc (FACEBOOK_URL, YOUTUBE_URL, TIKTOK_URL); chưa có link thì vẫn hiện biểu tượng nhưng bấm không đi đâu */}
+              {([['Facebook', env.FACEBOOK_URL, IconFacebook], ['YouTube', env.YOUTUBE_URL, IconYoutube], ['TikTok', env.TIKTOK_URL, IconTiktok]] as const).map(([name, url, Icon]) =>
+                url
+                  ? <a href={url} target="_blank" rel="noopener" aria-label={name}><Icon size={30} /></a>
+                  : <a aria-label={`${name} (đang cập nhật)`} title="Đang cập nhật" class="soon"><Icon size={30} /></a>,
+              )}
               <a href={`https://zalo.me/${env.ZALO}`} target="_blank" rel="noopener" aria-label="Zalo"><IconZalo size={30} /></a>
             </div>
           </div>

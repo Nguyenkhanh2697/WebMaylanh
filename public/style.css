@@ -1618,3 +1618,4 @@ body.admin .notice-ok::after,body.admin .ad-alert.good::after{background:#2e7d4f
   .hero-mob .hero-title strong{white-space:nowrap;font-size:min(50px,calc((100vw - 34px) / 9.8))}
   .hero-mob .hero-title.is-brand span{font-size:min(84px,calc((100vw - 34px) / 4.6));line-height:.95;letter-spacing:1px}
 }
+.socials .soon{cursor:default}

@@ -22,7 +22,7 @@
     "SITE_URL": "https://maylanhoto.vn",
     "PHONE": "0963916379",
     "ZALO": "0963916379",
-    // Link mạng xã hội: điền link là biểu tượng tự hiện ở chân trang, để trống thì ẩn
+    // Link mạng xã hội ở chân trang: để trống thì biểu tượng vẫn hiện nhưng bấm không đi đâu
     "FACEBOOK_URL": "",
     "YOUTUBE_URL": "",
     "TIKTOK_URL": "",
@@ -60,7 +60,7 @@
         "SITE_URL": "https://maylanhoto.vn",
         "PHONE": "0963916379",
         "ZALO": "0963916379",
-    // Link mạng xã hội: điền link là biểu tượng tự hiện ở chân trang, để trống thì ẩn
+    // Link mạng xã hội ở chân trang: để trống thì biểu tượng vẫn hiện nhưng bấm không đi đâu
     "FACEBOOK_URL": "",
     "YOUTUBE_URL": "",
     "TIKTOK_URL": "",
