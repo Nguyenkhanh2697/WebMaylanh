@@ -1785,3 +1785,7 @@ h1,h2,h3,.hero-title strong,.sec-title,.page-title{letter-spacing:-.022em}
   .hero-mob .hero-title.is-brand{gap:4px}
   .hero-mob .hero-title.is-brand span{font-size:min(26px,calc((100vw - 34px) / 13));line-height:1;letter-spacing:.06em;color:#fff}
 }
+
+/* 13/12: slide 1 dùng logo DQT thật (bản sáng public/logo-mark-light.svg) thay chữ DQT gõ bằng font */
+.hero-brand-logo{display:block;height:min(40px,calc((100vw - 34px) / 8.6));width:auto;margin:0 0 6px;filter:drop-shadow(0 2px 10px rgba(0,0,0,.35))}
+.hero-mob .hero-title.is-brand span{line-height:0}

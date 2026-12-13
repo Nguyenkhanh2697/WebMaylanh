@@ -174,7 +174,7 @@ pub.get('/', async (c) => {
               <div class="hero-slides">
                 {slides.map((s, i) => (
                   <div class={i === 0 ? 'hero-slide is-active' : 'hero-slide'} role="group" aria-roledescription="slide" aria-label={`${i + 1} / ${slides.length}`} aria-hidden={i === 0 ? 'false' : 'true'}>
-                    <h2 class={s.brand ? 'hero-title is-brand' : 'hero-title'}><span>{s.line1}</span><strong>{s.line2}</strong></h2>
+                    <h2 class={s.brand ? 'hero-title is-brand' : 'hero-title'}><span>{s.brand ? <img class="hero-brand-logo" src="/logo-mark-light.svg" alt={s.line1} width="98" height="48" /> : s.line1}</span><strong>{s.line2}</strong></h2>
                     {s.sub && <p class={s.brand ? 'hero-sub is-brand-sub' : 'hero-sub'}>{s.sub}</p>}
                     {s.points && <ul class="hero-sub hero-list">{s.points.map((t) => { const Ic = pointIcon(t); return <li><span class="hp-ic"><Ic size={15} /></span>{t}</li> })}</ul>}
                     <a href={s.href} class="hero-slide-cta" {...(s.external ? { target: '_blank', rel: 'noopener' } : { 'data-focus-search': '' })}>{s.cta} <IconArrow size={16} /></a>
