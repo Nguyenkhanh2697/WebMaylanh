@@ -12,6 +12,7 @@ import { Dashboard, loadDashboard } from '../views/admin-dashboard'
 import { work } from './admin-work'
 import { accounts } from './admin-accounts'
 import { posts } from './admin-posts'
+import { settings } from './admin-settings'
 import { canOpen, roleOf } from '../lib/roles'
 import { clientIp, lockedFor, rateClear, rateHit } from '../lib/security'
 import { COOKIE, SESSION_DAYS, startSession } from '../lib/session'
@@ -129,6 +130,8 @@ admin.route('/', work)
 admin.route('/', accounts)
 // Bài viết Kiến thức: xem src/routes/admin-posts.tsx
 admin.route('/', posts)
+// Thông tin cửa hàng (hotline, Zalo, mạng xã hội): xem src/routes/admin-settings.tsx
+admin.route('/', settings)
 
 // Bộ lọc nhanh danh sách sản phẩm (bấm từ ô số liệu ở trang Tổng quan)
 const PRODUCT_FILTERS: Record<string, { label: string; where: string }> = {

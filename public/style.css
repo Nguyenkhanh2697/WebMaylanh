@@ -1738,3 +1738,19 @@ h1,h2,h3,.hero-title strong,.sec-title,.page-title{letter-spacing:-.022em}
 .sp-filter-row label.is-missing select,.sp-filter-row label.is-missing .cbx-input{border-color:#d93025!important;box-shadow:0 0 0 3px rgba(217,48,37,.12)!important;animation:vf-shake .35s}
 .sp-filter-row label.is-missing>span{color:#d93025}
 @keyframes vf-shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+
+/* 13/12: trang Thông tin cửa hàng (/admin/thong-tin) */
+.st-form{max-width:820px}
+.st-card{padding:20px!important;margin:0 0 16px!important}
+.st-note{margin:0 0 12px;font-size:13.5px}
+.st-row{display:grid;grid-template-columns:40px minmax(0,1fr) 96px;gap:12px;align-items:start;padding:12px 0;border-top:1px solid var(--ad-line)}
+.st-row:first-of-type{border-top:0}
+.st-card .acc-h+.st-row,.st-note+.st-row{border-top:0}
+.st-ic{width:40px;height:40px;border-radius:12px;background:#f2f6f3;color:var(--navy);display:grid;place-items:center;margin-top:24px}
+.st-row .f-row{margin:0}
+.st-hint{color:var(--ad-muted);font-size:12.5px;line-height:1.45}
+.st-open{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:46px;margin-top:26px;border:1.5px solid var(--ad-line);border-radius:10px;font-size:13.5px;font-weight:600;color:var(--navy);text-decoration:none;background:#fff}
+.st-open:hover{border-color:var(--navy)}
+.st-open.is-off{visibility:hidden}
+.st-foot{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+@media (max-width:600px){.st-row{grid-template-columns:36px minmax(0,1fr)}.st-ic{width:36px;height:36px}.st-open{grid-column:2;height:auto;margin-top:-6px;justify-self:start;padding:0;border:0;background:none;font-size:13px}.st-open.is-off{display:none}}

@@ -7,10 +7,16 @@ import { admin } from './routes/admin'
 import { hidden, blockedFeature, OPEN_DATE, isMainHost } from './lib/flags'
 import { Layout } from './views/layout'
 import { CSP, sameOrigin } from './lib/security'
+import { loadSettings, withSettings } from './lib/settings'
 
 const app = new Hono<AppEnv>()
 
 app.use('*', secureHeaders({ contentSecurityPolicy: undefined }))
+// Thông tin cửa hàng sửa trong quản trị (bảng settings) đè lên giá trị mặc định ở wrangler.jsonc
+app.use('*', async (c, next) => {
+  c.env = withSettings(c.env, await loadSettings(c.env.DB))
+  await next()
+})
 // Bảo mật (07/12): CSP, tắt quyền camera/micro/vị trí, trang quản trị không lưu bộ nhớ đệm, chặn gửi form từ trang khác
 app.use('*', async (c, next) => {
   await next()

@@ -3,12 +3,12 @@
 import type { FC, PropsWithChildren } from 'hono/jsx'
 import type { AppEnv } from '../lib/types'
 import {
-  IconDashboard, IconReceipt, IconChat, IconBox, IconSort, IconUpload, IconPen, IconLogout, IconExternal, IconMenu, IconUser,
+  IconDashboard, IconReceipt, IconChat, IconBox, IconSort, IconUpload, IconPen, IconLogout, IconExternal, IconMenu, IconUser, IconPhone,
 } from './icons'
 import { ZoomLock } from './zoom-lock'
 import { canSeeNav } from '../lib/roles'
 
-export type AdminActive = 'home' | 'orders' | 'quotes' | 'products' | 'sort' | 'import' | 'posts' | 'accounts'
+export type AdminActive = 'home' | 'orders' | 'quotes' | 'products' | 'sort' | 'import' | 'posts' | 'accounts' | 'info'
 
 const NAV: { key: AdminActive; href: string; label: string; icon: FC<{ size?: number }>; badge?: 'orders' | 'quotes'; group?: string }[] = [
   { key: 'home', href: '/admin', label: 'Tổng quan', icon: IconDashboard },
@@ -18,7 +18,8 @@ const NAV: { key: AdminActive; href: string; label: string; icon: FC<{ size?: nu
   { key: 'sort', href: '/admin/sap-xep', label: 'Sắp xếp trang chủ', icon: IconSort },
   { key: 'import', href: '/admin/nhap-du-lieu', label: 'Nhập dữ liệu', icon: IconUpload },
   { key: 'posts', href: '/admin/bai-viet', label: 'Bài viết', icon: IconPen, group: 'Nội dung' },
-  { key: 'accounts', href: '/admin/tai-khoan', label: 'Tài khoản', icon: IconUser, group: 'Hệ thống' },
+  { key: 'info', href: '/admin/thong-tin', label: 'Thông tin cửa hàng', icon: IconPhone, group: 'Hệ thống' },
+  { key: 'accounts', href: '/admin/tai-khoan', label: 'Tài khoản', icon: IconUser },
 ]
 
 type Props = PropsWithChildren<{
