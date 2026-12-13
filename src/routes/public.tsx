@@ -123,26 +123,26 @@ pub.get('/', async (c) => {
   const BG = { bg: '/banners/banner-pc.jpg', bgMobile: '/banners/banner-m.jpg', bgPos: '70% 50%', bgPosMobile: '50% 50%' }
   const desk = {
     eyebrow: 'Phụ tùng điều hòa ô tô',
-    line1: 'Chuyên cung cấp phụ tùng', line2: 'ĐIỀU HÒA CÁC DÒNG XE',
+    line1: 'Chuyên cung cấp phụ tùng', line2: 'Điều hòa các dòng xe',
     sub: 'Đầy đủ lốc lạnh, dàn nóng, dàn lạnh, quạt giải nhiệt cho xe du lịch, xe tải, đầu kéo và máy công trình. Chuẩn thông số – Đúng mã phụ tùng.',
     cta: 'Tra cứu theo xe', href: '#tim-theo-xe',
     points: ['Tìm chính xác phụ tùng', 'Hàng chính hãng & OEM', 'Giao hàng toàn quốc'],
   }
   const slides: { brand?: boolean; line1: string; line2: string; sub?: string; points?: string[]; cta: string; href: string; external?: boolean; bg: string; bgMobile: string; bgPos?: string; bgPosMobile?: string }[] = [
     {
-      brand: true, line1: 'DQT', line2: 'PHỤ TÙNG ĐIỀU HÒA Ô TÔ',
+      brand: true, line1: 'DQT', line2: 'Phụ tùng điều hòa ô tô',
       sub: 'Tìm đúng phụ tùng điều hòa cho xế yêu của bạn.',
       cta: 'Tìm theo xe', href: '#tim-theo-xe',
       ...BG,
     },
     {
-      line1: 'Bạn đang chưa biết', line2: 'CÁCH TÌM MÃ NÀO?',
+      line1: 'Bạn đang chưa biết', line2: 'Cách tìm mã nào?',
       sub: 'Liên hệ ngay cho chúng tôi.',
       cta: 'Chat Zalo ngay', href: `https://zalo.me/${c.env.ZALO}`, external: true,
       ...BG,
     },
     {
-      line1: 'Phụ tùng điều hòa', line2: 'ĐÚNG MÃ, CHUẨN XE',
+      line1: 'Phụ tùng điều hòa', line2: 'Đúng mã, chuẩn xe',
       points: ['Mát sâu, bền bỉ trên mọi hành trình', 'Giao hàng toàn quốc'],
       cta: 'Tìm theo xe', href: '#tim-theo-xe',
       ...BG,

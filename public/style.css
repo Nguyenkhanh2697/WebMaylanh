@@ -1694,3 +1694,15 @@ body.admin .notice-ok::after,body.admin .ad-alert.good::after{background:#2e7d4f
 .ps-detail .ps-info{display:flex;flex-direction:column;gap:12px;padding-top:6px}
 .ps-chips{display:flex;gap:8px;flex-wrap:wrap}
 @media (max-width:720px){.ps-detail{grid-template-columns:1fr;gap:16px;padding:12px}}
+
+/* Chữ banner (13/12): bỏ chữ hẹp in hoa, dùng Be Vietnam Pro chữ thường – mềm, dễ đọc, thân thiện hơn */
+.hero-title span,.hero-title strong{font-family:"Be Vietnam Pro",system-ui,-apple-system,sans-serif;text-transform:none;letter-spacing:-.02em}
+.hero-title span{font-size:26px;font-weight:600;line-height:1.25}
+.hero-title strong{font-size:46px;font-weight:800;line-height:1.1}
+@media (min-width:721px){.hero-title{gap:.3em}}
+@media (max-width:720px){
+  .hero-title{gap:.2em}
+  .hero-mob .hero-title span{font-size:19px;font-weight:600;letter-spacing:-.01em}
+  .hero-mob .hero-title strong{white-space:nowrap;font-weight:800;letter-spacing:-.025em;font-size:min(34px,calc((100vw - 34px) / 12.6))}
+  .hero-mob .hero-title.is-brand span{font-size:42px;font-weight:800;line-height:1;letter-spacing:-.01em;color:#fff}
+}
