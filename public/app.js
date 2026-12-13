@@ -24,7 +24,10 @@ const lineText = (p, qty) => (p == null ? 'Chờ báo giá' : vnd(p * qty))
 
 function updateBadge() {
   const el = document.getElementById('cart-count')
-  if (el) el.textContent = cart.get().reduce((s, i) => s + i.qty, 0)
+  if (!el) return
+  const n = cart.get().reduce((s, i) => s + i.qty, 0)
+  el.textContent = n
+  el.toggleAttribute('data-zero', !n)
 }
 updateBadge()
 
@@ -407,6 +410,31 @@ function startLoading(withSkeleton) {
     grid.innerHTML = Array.from({ length: n }, skeletonCard).join('')
   }
 }
+// Khung xương toàn trang khi sang trang tìm kiếm / danh mục / sản phẩm (hiện sau 0,25 giây để trang nhanh không bị nháy)
+let skelTimer
+function pageSkeleton(kind) {
+  clearTimeout(skelTimer)
+  skelTimer = setTimeout(() => {
+    const header = document.querySelector('.site-header')
+    const top = header ? Math.max(0, header.getBoundingClientRect().bottom) : 0
+    const box = document.createElement('div')
+    box.className = 'page-skel'
+    box.setAttribute('aria-busy', 'true')
+    box.style.top = top + 'px'
+    const crumb = '<div class="ps-head"><span class="skel" style="width:160px;height:12px"></span><span class="skel" style="width:min(320px,70%);height:24px"></span></div>'
+    const n = innerWidth <= 720 ? 4 : 8
+    box.innerHTML = '<div class="wrap">' + crumb + (kind === 'detail'
+      ? '<div class="ps-detail"><span class="skel ps-img"></span><div class="ps-info">' +
+        '<span class="skel" style="width:90%;height:22px"></span><span class="skel" style="width:60%;height:22px"></span>' +
+        '<span class="skel" style="width:40%;height:14px;margin-top:6px"></span><span class="skel" style="width:140px;height:30px;margin-top:8px"></span>' +
+        '<div class="ps-chips"><span class="skel" style="width:80px;height:34px"></span><span class="skel" style="width:80px;height:34px"></span><span class="skel" style="width:80px;height:34px"></span></div>' +
+        '<span class="skel" style="width:100%;height:46px;margin-top:10px;border-radius:10px"></span></div></div>'
+      : '<div class="pgrid">' + Array.from({ length: n }, skeletonCard).join('') + '</div>') + '</div>'
+    document.body.appendChild(box)
+    requestAnimationFrame(() => box.classList.add('show'))
+  }, 250)
+}
+const skelKind = (url) => /^\/san-pham\/./.test(url.pathname) ? 'detail' : /^\/(tim-kiem|danh-muc\/|san-pham\/?$)/.test(url.pathname) ? 'list' : ''
 document.addEventListener('click', (e) => {
   const a = e.target.closest('a[href]')
   if (!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
@@ -415,7 +443,10 @@ document.addEventListener('click', (e) => {
   const url = new URL(a.href, location.href)
   if (url.origin !== location.origin) return
   if (url.pathname === location.pathname && url.search === location.search) return
-  startLoading(!!a.closest('.price-chips, .list-card, .quick'))
+  const kind = skelKind(url)
+  const inPlace = kind !== 'detail' && !!a.closest('.price-chips, .list-card, .quick')
+  startLoading(inPlace)
+  if (kind && !inPlace) pageSkeleton(kind)
 })
 document.addEventListener('submit', (e) => {
   const f = e.target
@@ -423,11 +454,17 @@ document.addEventListener('submit', (e) => {
   const btn = f.querySelector('button[type=submit]')
   btn && btn.classList.add('busy')
   startLoading(false)
+  if (f.method.toLowerCase() === 'get') {
+    const kind = skelKind(new URL(f.action, location.href))
+    if (kind) pageSkeleton(kind)
+  }
 })
 // Quay lại bằng nút Back: trang lấy từ bộ nhớ đệm, tắt trạng thái đang tải
 window.addEventListener('pageshow', (e) => {
   if (!e.persisted) return
   topbar.classList.remove('run')
+  clearTimeout(skelTimer)
+  document.querySelectorAll('.page-skel').forEach((b) => b.remove())
   document.querySelectorAll('.busy').forEach((b) => b.classList.remove('busy'))
   if (document.querySelector('.pgrid.loading')) location.reload()
 })

@@ -266,6 +266,8 @@
     if (!(f instanceof HTMLFormElement) || e.defaultPrevented || f.dataset.loader === 'off') return
     const post = f.method.toLowerCase() === 'post'
     const action = f.getAttribute('action') || ''
+    // Tìm sản phẩm (GET /tim-kiem) bên trang khách: app.js hiện khung xương thay màn hình chờ
+    if (!post && !f.dataset.loader && /\/tim-kiem/.test(action) && !location.pathname.startsWith('/admin')) return
     const text = f.dataset.loader || (action.includes('tra-vin') ? 'Đang tra số khung…' : post ? 'Đang gửi…' : 'Đang tìm phụ tùng…')
     Loader.show(text, post ? 'Vui lòng chờ trong giây lát' : 'Đang lọc đúng phụ tùng cho xe của bạn', post ? 0 : 350)
   })

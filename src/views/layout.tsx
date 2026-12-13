@@ -67,6 +67,7 @@ export const Layout: FC<LayoutProps> = ({ env, title, description, canonical, js
             <span class="menu-bars" aria-hidden="true"><i></i><i></i><i></i></span>
             <span class="menu-label">Menu</span>
           </button>
+          <a href="/#tim-theo-xe" class="hdr-search" aria-label="Tìm phụ tùng" data-focus-search><IconSearch size={22} /></a>
           <a href="/" class="brand">
             <img class="brand-logo" src="/logo-mark.svg" alt="DQT" width="94" height="46" />
             <span class="brand-text">
@@ -76,13 +77,12 @@ export const Layout: FC<LayoutProps> = ({ env, title, description, canonical, js
           </a>
           </div>
           <div class="header-actions">
-            <a href="/#tim-theo-xe" class="hdr-search" aria-label="Tìm phụ tùng" data-focus-search><IconSearch size={20} /></a>
             <a href="/#tim-theo-xe" class="pill-link"><IconCar size={16} /> Tra phụ tùng theo Hãng xe / Năm sản xuất</a>
-            <a href={`tel:${env.PHONE}`} class="hotline">
+            <a href={`tel:${env.PHONE}`} class="hotline" aria-label="Gọi hotline">
               <span class="hotline-icon"><IconPhone size={18} /></span>
               <span><small>Hotline</small><b>{formatPhone(env.PHONE)}</b></span>
             </a>
-            <a href="/gio-hang" class="cart-btn"><IconCart size={18} /> <span class="cart-label">Giỏ hàng</span> <span id="cart-count" class="badge">0</span></a>
+            <a href="/gio-hang" class="cart-btn" aria-label="Giỏ hàng"><IconCart size={18} /> <span class="cart-label">Giỏ hàng</span> <span id="cart-count" class="badge">0</span></a>
           </div>
         </div>
         <nav class="main-nav" aria-label="Menu chính">

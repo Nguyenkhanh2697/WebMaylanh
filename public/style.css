@@ -1655,3 +1655,42 @@ body.admin .notice-ok::after,body.admin .ad-alert.good::after{background:#2e7d4f
 .help-phone{display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:14px;color:var(--navy-dd)}
 .help-phone:hover{text-decoration:underline}
 @media (max-width:720px){.help-phone{display:none}.help-actions{flex:none}}
+
+/* Đầu trang điện thoại (13/12): 5 cột đều – Menu · Tìm | Logo giữa | Gọi · Giỏ; cùng 1 kiểu nút trong suốt */
+@media (max-width:720px){
+  .header-row{grid-template-columns:42px 42px minmax(0,1fr) 42px 42px;gap:2px;padding:9px 10px;min-height:62px}
+  .header-left,.header-actions{display:contents}
+  .header-row>*,.header-left>*,.header-actions>*{grid-row:1}
+  .menu-btn{grid-column:1}
+  .header-left .hdr-search{grid-column:2}
+  .header-row .brand{grid-column:3;justify-self:center}
+  .header-actions .hotline{grid-column:4}
+  .header-actions .cart-btn{grid-column:5}
+  .menu-btn,.header-left .hdr-search,.header-actions .hotline,.header-actions .cart-btn{width:42px;height:42px;padding:0;margin:0;display:grid;place-items:center;gap:0;border:0;border-radius:12px;background:none;box-shadow:none;color:var(--navy-dd)}
+  .menu-btn:active,.header-left .hdr-search:active,.header-actions .hotline:active,.header-actions .cart-btn:active{background:var(--mint)}
+  .menu-bars{width:22px;height:16px}
+  .menu-bars i{height:2px}
+  .header-actions .hotline-icon{width:auto;height:auto;background:none;color:inherit;border-radius:0;box-shadow:none}
+  .header-actions .hotline-icon svg,.header-actions .cart-btn svg{width:22px;height:22px}
+  .header-actions .cart-btn{position:relative}
+  .header-actions .cart-btn .badge{position:absolute;top:3px;right:1px;min-width:17px;height:17px;padding:0 4px;font-size:10px;font-weight:700;line-height:1;background:#e53935;color:#fff;box-shadow:0 0 0 2px #fff}
+  .header-actions .cart-btn .badge:empty,.header-actions .cart-btn .badge[data-zero]{display:none}
+  .header-row .brand-logo{height:34px}
+  .page-home .site-header:not(.scrolled) .hotline,.page-home .site-header:not(.scrolled) .cart-btn{color:#fff;background:none}
+  .page-home .site-header:not(.scrolled) .hotline-icon{background:none;box-shadow:none}
+  .page-home .site-header:not(.scrolled) .cart-btn .badge{box-shadow:none}
+  .page-home .site-header:not(.scrolled) .menu-btn:active,.page-home .site-header:not(.scrolled) .hdr-search:active,.page-home .site-header:not(.scrolled) .hotline:active,.page-home .site-header:not(.scrolled) .cart-btn:active{background:rgba(255,255,255,.14)}
+}
+@media (min-width:721px){.header-left .hdr-search{display:none}}
+
+/* Khung xương khi chuyển trang sản phẩm / tìm kiếm (thay màn hình chờ trắng) */
+.page-skel{position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--bg,#f4f8f5);overflow:hidden;opacity:0;transition:opacity .2s}
+.page-skel.show{opacity:1}
+.page-skel .wrap{padding-top:18px;padding-bottom:18px}
+.page-skel .ps-head{display:flex;flex-direction:column;gap:10px;margin-bottom:18px}
+.page-skel .pgrid{pointer-events:none}
+.ps-detail{display:grid;grid-template-columns:minmax(0,460px) minmax(0,1fr);gap:28px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px}
+.ps-detail .ps-img{aspect-ratio:1/1;width:100%;border-radius:12px}
+.ps-detail .ps-info{display:flex;flex-direction:column;gap:12px;padding-top:6px}
+.ps-chips{display:flex;gap:8px;flex-wrap:wrap}
+@media (max-width:720px){.ps-detail{grid-template-columns:1fr;gap:16px;padding:12px}}
