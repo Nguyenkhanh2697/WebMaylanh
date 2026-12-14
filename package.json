@@ -8,6 +8,7 @@
     "deploy": "wrangler deploy",
     "deploy:test": "wrangler deploy --env test",
     "typecheck": "tsc --noEmit",
+    "test": "node scripts/test.mjs",
     "db:migrate:local": "wrangler d1 migrations apply maylanhoto --local",
     "db:migrate:remote": "wrangler d1 migrations apply maylanhoto --remote",
     "db:seed:local": "wrangler d1 execute maylanhoto --local --file=./seed/seed.sql && wrangler d1 execute maylanhoto --local --file=./seed/vin.sql && wrangler d1 execute maylanhoto --local --file=./seed/reindex.sql",

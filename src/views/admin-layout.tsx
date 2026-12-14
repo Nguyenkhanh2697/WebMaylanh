@@ -79,7 +79,7 @@ export const AdminLayout: FC<Props> = ({ title, sub, active, v, bare, actions, c
           </nav>
           <div class="ad-side-foot">
             <a href="/" target="_blank" rel="noopener"><IconExternal size={17} /> Xem website</a>
-            <a href="/admin/dang-xuat"><IconLogout size={17} /> Đăng xuất</a>
+            <form method="post" action="/admin/dang-xuat" data-loader="off" class="ad-logout"><button type="submit"><IconLogout size={17} /> Đăng xuất</button></form>
           </div>
         </aside>
         <label for="ad-nav" class="ad-scrim" aria-hidden="true"></label>

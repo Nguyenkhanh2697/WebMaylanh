@@ -6,7 +6,7 @@ import type { AppEnv } from '../lib/types'
 import { hashPassword, randomSalt, verifyPassword } from '../lib/auth'
 import { ROLES, roleOf } from '../lib/roles'
 import { AdminLayout } from '../views/admin-layout'
-import { startSession } from '../lib/session'
+import { loadAdmin, startSession } from '../lib/session'
 
 export const accounts = new Hono<AppEnv>()
 const MIN = 10
@@ -52,7 +52,7 @@ accounts.get('/tai-khoan', async (c) => {
                     {self ? <span class="ad-muted">{ROLES.find((r) => r.value === role)!.label}</span> : (
                       <form method="post" action="/admin/tai-khoan/quyen" data-loader="off" class="acc-role">
                         <input type="hidden" name="id" value={String(a.id)} />
-                        <select name="role" onchange="this.form.submit()" aria-label={`Quyền của ${a.username}`}>
+                        <select name="role" data-autosubmit aria-label={`Quyền của ${a.username}`}>
                           {ROLES.map((r) => <option value={r.value} selected={r.value === role}>{r.label}</option>)}
                         </select>
                       </form>
@@ -60,7 +60,7 @@ accounts.get('/tai-khoan', async (c) => {
                   </td>
                   <td class="ad-num">
                     {!self && (
-                      <form method="post" action="/admin/tai-khoan/xoa" data-loader="off" onsubmit={`return confirm('Xoá tài khoản ${a.username}? Người này sẽ không vào quản trị được nữa.')`}>
+                      <form method="post" action="/admin/tai-khoan/xoa" data-loader="off" data-confirm={`Xoá tài khoản ${a.username}? Người này sẽ không vào quản trị được nữa.`}>
                         <input type="hidden" name="id" value={String(a.id)} />
                         <button class="btn btn-ghost acc-del">Xoá</button>
                       </form>
@@ -129,15 +129,13 @@ accounts.post('/tai-khoan/doi-mat-khau', async (c) => {
   const password = String(f.password || '')
   if (password.length < MIN) return c.redirect(back('ngan'))
   if (password !== String(f.password2 || '')) return c.redirect(back('khop'))
-  const user = await c.env.DB.prepare('SELECT id, pass_hash, salt FROM admins WHERE lower(username) = lower(?)')
-    .bind(c.get('admin'))
-    .first<{ id: number; pass_hash: string; salt: string }>()
+  const user = await loadAdmin(c.env.DB, c.get('admin') || '')
   if (!user || !(await verifyPassword(String(f.current || ''), user.salt, user.pass_hash))) return c.redirect(back('sai'))
   const salt = randomSalt()
   const hash = await hashPassword(password, salt)
   await c.env.DB.prepare('UPDATE admins SET pass_hash = ?, salt = ? WHERE id = ?').bind(hash, salt, user.id).run()
   // Phiên ở máy khác hết hiệu lực; máy đang dùng được cấp phiên mới
-  await startSession(c, c.get('admin') || '', hash)
+  await startSession(c, c.get('admin') || '', hash, user.token_ver)
   return c.redirect(back('doi'))
 })
 

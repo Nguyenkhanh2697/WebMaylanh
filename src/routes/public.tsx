@@ -10,6 +10,7 @@ import { decodeVin, modelKey } from '../lib/vin'
 import { formatVnd, lineVnd, slugify, variantLabel } from '../lib/text'
 import { renderPostBody } from '../lib/post-body'
 import { isMainHost } from '../lib/flags'
+import { clientIp, rateHit } from '../lib/security'
 import { raw } from 'hono/html'
 
 export const pub = new Hono<AppEnv>()
@@ -470,7 +471,7 @@ const SUPPORT_MENU = ['huong-dan-mua-hang', 'chinh-sach-van-chuyen', 'chinh-sach
 pub.get('/trang/:slug', async (c) => {
   const slug = c.req.param('slug')
   if (slug === 'gioi-thieu') return c.redirect('/gioi-thieu', 301)
-  const title = STATIC_TITLES[slug]
+  const title = Object.hasOwn(STATIC_TITLES, slug) ? STATIC_TITLES[slug] : undefined
   if (!title) return c.notFound()
   const p = await c.env.DB.prepare('SELECT * FROM posts WHERE slug = ?').bind('trang-' + slug).first<Post>()
   const active = slug === 'ho-tro' ? 'support' : slug === 'dai-ly' ? 'dealer' : slug === 'gioi-thieu' ? 'about' : SUPPORT_MENU.includes(slug) ? 'support' : undefined
@@ -763,6 +764,8 @@ pub.get('/gio-hang', (c) => {
 // Trang đơn mở được bằng mã đơn nên che bớt số điện thoại: 091****678
 const maskPhone = (p: string) => (p.length > 6 ? p.slice(0, 3) + '****' + p.slice(-3) : p)
 pub.get('/don-hang/:code', async (c) => {
+  // Chống dò mã đơn: 30 lần / 10 phút / IP
+  if ((await rateHit(c.env.DB, 'order-view:' + clientIp(c), 600)) > 30) return c.text('Bạn xem quá nhiều lần. Vui lòng thử lại sau ít phút.', 429)
   const order = await c.env.DB.prepare('SELECT * FROM orders WHERE code = ?').bind(c.req.param('code')).first<{
     id: number; code: string; total: number; status: string; customer_name: string; phone: string
   }>()

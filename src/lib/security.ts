@@ -45,9 +45,11 @@ export const sameOrigin: MiddlewareHandler<AppEnv> = async (c, next) => {
 
 // Chính sách nội dung: chỉ tải mã từ chính web + các dịch vụ đang dùng (Google Fonts, SheetJS ở trang Nhập dữ liệu)
 // và đã chừa sẵn Google Analytics / Meta Pixel sẽ gắn sau. Thêm dịch vụ mới thì thêm tên miền vào đây.
+// Script KHÔNG còn cho 'unsafe-inline': mọi mã JS nằm trong file ở public/. Gắn GA4 / Meta Pixel thì tải file .js,
+// đừng dán đoạn <script> trực tiếp vào HTML (sẽ bị chặn), hoặc thêm nonce.
 export const CSP = [
   "default-src 'self'",
-  "script-src 'self' 'unsafe-inline' https://cdn.sheetjs.com https://www.googletagmanager.com https://connect.facebook.net",
+  "script-src 'self' https://cdn.sheetjs.com https://www.googletagmanager.com https://connect.facebook.net",
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
   "font-src 'self' data: https://fonts.gstatic.com",
   "img-src 'self' data: blob: https:",

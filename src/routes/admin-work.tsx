@@ -83,7 +83,7 @@ function readFilter(c: C, list: StatusDef[]): Filter {
   const tg = c.req.query('tg') || ''
   return {
     tt: list.some((s) => s.value === tt) || tt === 'tre' ? tt : '',
-    tg: RANGES[tg] ? tg : '',
+    tg: Object.hasOwn(RANGES, tg) ? tg : '', // hasOwn: tg=__proto__ / constructor không phải khoảng ngày hợp lệ
     q: (c.req.query('q') || '').trim().slice(0, 100),
     p: Math.max(1, Number(c.req.query('p')) || 1),
   }

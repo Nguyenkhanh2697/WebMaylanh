@@ -991,8 +991,8 @@ body.ad{--ad-side:244px;--ad-bg:#f2f6f3;--ad-line:#e1ece4;--ad-ink:#17261c;--ad-
 .ad-menu a.on::before{content:"";position:absolute;left:-10px;top:8px;bottom:8px;width:4px;border-radius:0 4px 4px 0;background:var(--ad-green2)}
 .ad-badge{margin-left:auto;min-width:22px;height:22px;padding:0 7px;border-radius:11px;background:#c2410c;color:#fff;font-size:12px;font-style:normal;font-weight:700;display:grid;place-items:center}
 .ad-side-foot{border-top:1px solid var(--ad-line);padding:10px}
-.ad-side-foot a{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:10px;color:var(--ad-muted);font-size:14px;font-weight:600;text-decoration:none}
-.ad-side-foot a:hover{background:#f3f8f4;color:var(--ad-green)}
+.ad-side-foot a,.ad-side-foot .ad-logout button{width:100%;border:0;background:none;font-family:inherit;cursor:pointer;display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:10px;color:var(--ad-muted);font-size:14px;font-weight:600;text-decoration:none}
+.ad-side-foot a:hover,.ad-side-foot .ad-logout button:hover{background:#f3f8f4;color:var(--ad-green)}
 /* Khung chính */
 .ad-main{margin-left:var(--ad-side);min-height:100vh;display:flex;flex-direction:column}
 .ad-top{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:14px;padding:14px 28px;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--ad-line)}

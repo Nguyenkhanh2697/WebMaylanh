@@ -15,7 +15,7 @@ import { posts } from './admin-posts'
 import { settings } from './admin-settings'
 import { canOpen, roleOf } from '../lib/roles'
 import { clientIp, lockedFor, rateClear, rateHit } from '../lib/security'
-import { COOKIE, SESSION_DAYS, startSession } from '../lib/session'
+import { COOKIE, SESSION_DAYS, loadAdmin, revokeSessions, startSession } from '../lib/session'
 
 export const admin = new Hono<AppEnv>()
 
@@ -63,40 +63,51 @@ const LoginPage: FC<{ username?: string; wrong?: boolean; locked?: number }> = (
   </AdminLayout>
 )
 admin.get('/dang-nhap', (c) => c.html(<LoginPage />))
-// Chặn dò mật khẩu: sai 5 lần / tài khoản hoặc 20 lần / IP trong 15 phút thì khoá 15 phút
+// Chặn dò mật khẩu trong cửa sổ 15 phút, mỗi mức khoá 15 phút:
+//   - 5 lần sai cho mỗi cặp (tài khoản + IP): người gõ nhầm bị khoá, nhưng kẻ lạ ở IP khác không khoá được chủ tài khoản
+//   - 30 lần sai cho mỗi tài khoản (mọi IP cộng lại): chặn dò mật khẩu từ nhiều IP
+//   - 20 lần sai cho mỗi IP
 const LOGIN_WINDOW = 15 * 60
+// Mã băm giả để tên đăng nhập không tồn tại cũng tốn thời gian như tên có thật (khó dò ra tên nào có tài khoản)
+const DUMMY_SALT = '0'.repeat(32)
 admin.post('/dang-nhap', async (c) => {
   const f = await c.req.parseBody()
   // Tên đăng nhập là email: không phân biệt hoa thường, bỏ khoảng trắng thừa
   const username = String(f.username || '').trim().slice(0, 200)
-  const kUser = 'login:u:' + username.toLowerCase(), kIp = 'login:ip:' + clientIp(c)
-  const locked = Math.max(await lockedFor(c.env.DB, kUser, 5), await lockedFor(c.env.DB, kIp, 20))
+  const password = String(f.password || '').slice(0, 200)
+  const ip = clientIp(c), uname = username.toLowerCase()
+  const kPair = `login:p:${uname}:${ip}`, kUser = 'login:u:' + uname, kIp = 'login:ip:' + ip
+  const locked = Math.max(await lockedFor(c.env.DB, kPair, 5), await lockedFor(c.env.DB, kUser, 30), await lockedFor(c.env.DB, kIp, 20))
   if (locked) return c.html(<LoginPage username={username} locked={locked} />, 429)
-  const user = await c.env.DB.prepare('SELECT * FROM admins WHERE lower(username) = lower(?)')
-    .bind(username)
-    .first<{ username: string; pass_hash: string; salt: string }>()
-  if (!user || !(await verifyPassword(String(f.password || ''), user.salt, user.pass_hash))) {
+  const user = await loadAdmin(c.env.DB, username)
+  const ok = user ? await verifyPassword(password, user.salt, user.pass_hash) : (await hashPassword(password, DUMMY_SALT), false)
+  if (!user || !ok) {
+    await rateHit(c.env.DB, kPair, LOGIN_WINDOW)
     await rateHit(c.env.DB, kUser, LOGIN_WINDOW)
     await rateHit(c.env.DB, kIp, LOGIN_WINDOW)
     return c.html(<LoginPage username={username} wrong />, 401)
   }
-  await rateClear(c.env.DB, kUser)
-  await startSession(c, user.username, user.pass_hash)
+  await rateClear(c.env.DB, kPair, kUser)
+  await startSession(c, user.username, user.pass_hash, user.token_ver)
   return c.redirect('/admin')
 })
-admin.get('/dang-xuat', (c) => {
+// Đăng xuất bằng POST (có kiểm tra nguồn gửi) để trang khác không ép đăng xuất được; tăng số phiên bản nên cookie cũ cũng hết hiệu lực.
+admin.post('/dang-xuat', async (c) => {
+  const [user] = String((await getSignedCookie(c, c.env.SESSION_SECRET, COOKIE)) || '').split('|')
+  if (user) await revokeSessions(c.env.DB, user)
   deleteCookie(c, COOKIE, { path: '/admin' })
-  return c.redirect('/admin/dang-nhap')
+  return c.redirect('/admin/dang-nhap', 303)
 })
+admin.get('/dang-xuat', (c) => c.redirect('/admin'))
 
 // Các trang còn lại bắt buộc đăng nhập
 admin.use('*', async (c, next) => {
   // Phiên = tên đăng nhập | thời điểm đăng nhập | dấu vân tay mật khẩu (ký bằng SESSION_SECRET).
   // Hết hạn sau 7 ngày, tài khoản bị xoá hoặc đã đổi mật khẩu thì phiên cũ hết hiệu lực.
-  const [user, iat, fp] = String((await getSignedCookie(c, c.env.SESSION_SECRET, COOKIE)) || '').split('|')
+  const [user, iat, fp, ver] = String((await getSignedCookie(c, c.env.SESSION_SECRET, COOKIE)) || '').split('|')
   const fresh = Number(iat) > 0 && Date.now() / 1000 - Number(iat) < SESSION_DAYS * 86400
-  const acc = user && fresh ? await c.env.DB.prepare('SELECT role, pass_hash FROM admins WHERE lower(username) = lower(?)').bind(user).first<{ role: string; pass_hash: string }>() : null
-  if (!acc || acc.pass_hash.slice(0, 16) !== fp) return c.req.path.includes('/api/') ? c.json({ error: 'Chưa đăng nhập' }, 401) : c.redirect('/admin/dang-nhap')
+  const acc = user && fresh ? await loadAdmin(c.env.DB, user) : null
+  if (!acc || acc.pass_hash.slice(0, 16) !== fp || Number(ver || 0) !== acc.token_ver) return c.req.path.includes('/api/') ? c.json({ error: 'Chưa đăng nhập' }, 401) : c.redirect('/admin/dang-nhap')
   c.set('admin', user as string)
   c.set('role', roleOf(acc.role))
   // Quyền Bán hàng: chặn các trang hàng hoá
@@ -144,7 +155,8 @@ const PRODUCT_FILTERS: Record<string, { label: string; where: string }> = {
 admin.get('/san-pham', async (c) => {
   const q = (c.req.query('q') || '').trim()
   const loc = c.req.query('loc') || ''
-  const filter = PRODUCT_FILTERS[loc]
+  // hasOwn: loc=__proto__ hay constructor không được coi là bộ lọc hợp lệ
+  const filter = Object.hasOwn(PRODUCT_FILTERS, loc) ? PRODUCT_FILTERS[loc] : undefined
   const where: string[] = []
   const binds: string[] = []
   if (q) { where.push('(sku LIKE ?1 OR name LIKE ?1 OR oem_codes LIKE ?1)'); binds.push(`%${q}%`) }
@@ -292,7 +304,7 @@ admin.get('/anh', (c) => c.redirect('/admin/nhap-du-lieu#anh', 301))
 
 // Tải Google Sheet về dạng .xlsx giúp trình duyệt (Google chặn trình duyệt đọc trực tiếp). Chỉ nhận link docs.google.com/spreadsheets.
 admin.post('/api/sheet', async (c) => {
-  const { url } = await c.req.json<{ url: string }>()
+  const { url } = await c.req.json<{ url?: string }>().catch(() => ({ url: '' }))
   const id = /docs\.google\.com\/spreadsheets\/d\/([\w-]{20,})/.exec(String(url || ''))?.[1]
   if (!id) return c.json({ error: 'Link chưa đúng. Dán link Google Sheet dạng https://docs.google.com/spreadsheets/d/…' }, 400)
   const res = await fetch(`https://docs.google.com/spreadsheets/d/${id}/export?format=xlsx`, { redirect: 'follow' })
@@ -301,12 +313,19 @@ admin.post('/api/sheet', async (c) => {
   return new Response(res.body, { headers: { 'Content-Type': type } })
 })
 
+// Chỉ nhận { rows: [ {...}, ... ] }; sai dạng thì báo 400 thay vì lỗi 500
+const rowsOf = <T,>(b: unknown): T[] | null => {
+  const rows = (b as { rows?: unknown } | null)?.rows
+  return Array.isArray(rows) && rows.every((r) => r && typeof r === 'object' && !Array.isArray(r)) ? (rows as T[]) : null
+}
 admin.post('/api/import/products', async (c) => {
-  const { rows } = await c.req.json<{ rows: ProductRow[] }>()
+  const rows = rowsOf<ProductRow>(await c.req.json().catch(() => null))
+  if (!rows) return c.json({ error: 'Dữ liệu gửi lên không hợp lệ' }, 400)
   return c.json(await importProducts(c.env.DB, rows.slice(0, 1000)))
 })
 admin.post('/api/import/fitments', async (c) => {
-  const { rows } = await c.req.json<{ rows: FitmentRow[] }>()
+  const rows = rowsOf<FitmentRow>(await c.req.json().catch(() => null))
+  if (!rows) return c.json({ error: 'Dữ liệu gửi lên không hợp lệ' }, 400)
   return c.json(await importFitments(c.env.DB, rows.slice(0, 2000)))
 })
 admin.post('/api/reindex', async (c) => {
@@ -320,6 +339,14 @@ admin.put('/api/images/:key', async (c) => {
   const body = await c.req.arrayBuffer()
   if (body.byteLength > 5 * 1024 * 1024) return c.json({ error: 'Ảnh quá 5MB' }, 400)
   if (!c.env.IMAGES) return c.json({ error: 'Chưa bật kho ảnh R2 trên Cloudflare' }, 503)
-  await c.env.IMAGES.put(key, body, { httpMetadata: { contentType: 'image/webp' } })
+  // Chỉ nhận đúng file ảnh (kiểm tra byte đầu file, không tin phần đuôi tên): WebP, PNG, JPEG.
+  // Safari cũ không nén được WebP và gửi PNG, nên vẫn nhận; loại HTML, SVG, file khác.
+  const b = new Uint8Array(body.slice(0, 12))
+  const at = (s: string, o = 0) => [...s].every((ch, i) => b[o + i] === ch.charCodeAt(0))
+  const type = at('RIFF') && at('WEBP', 8) ? 'image/webp'
+    : b[0] === 0x89 && at('PNG', 1) ? 'image/png'
+    : b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff ? 'image/jpeg' : ''
+  if (!type) return c.json({ error: 'File không phải ảnh WebP, PNG hoặc JPEG' }, 400)
+  await c.env.IMAGES.put(key, body, { httpMetadata: { contentType: type } })
   return c.json({ ok: true, key })
 })

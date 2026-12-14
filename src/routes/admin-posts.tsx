@@ -119,7 +119,7 @@ const editor = async (c: any, p: Partial<PostRow> | null) => {
         </aside>
       </form>
       {p?.id && (
-        <form method="post" action={`/admin/bai-viet/${p.id}/xoa`} class="post-del" data-loader="off" onsubmit="return confirm('Xoá hẳn bài viết này? Không khôi phục được.')">
+        <form method="post" action={`/admin/bai-viet/${p.id}/xoa`} class="post-del" data-loader="off" data-confirm="Xoá hẳn bài viết này? Không khôi phục được.">
           <button class="btn btn-ghost acc-del">Xoá bài viết</button>
         </form>
       )}
@@ -163,6 +163,6 @@ posts.post('/bai-viet/:id{[0-9]+}/xoa', async (c) => {
 
 // Xem trước nội dung đúng như trên web
 posts.post('/api/post-preview', async (c) => {
-  const { body } = await c.req.json<{ body: string }>()
+  const { body } = await c.req.json<{ body?: string }>().catch(() => ({ body: '' }))
   return c.html(raw(renderPostBody(String(body || '')) || '<p class="muted">Chưa có nội dung.</p>'))
 })

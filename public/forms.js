@@ -272,3 +272,20 @@
     Loader.show(text, post ? 'Vui lòng chờ trong giây lát' : 'Đang lọc đúng phụ tùng cho xe của bạn', post ? 0 : 350)
   })
 })()
+
+// Thay cho onchange / onsubmit viết thẳng trong HTML (CSP không cho chạy mã nhúng trong HTML):
+//   <select data-autosubmit>  tự gửi form khi đổi lựa chọn
+//   <form data-confirm="...">  hỏi xác nhận trước khi gửi
+;(() => {
+  document.addEventListener('change', (e) => {
+    const el = e.target
+    if (el instanceof HTMLElement && el.hasAttribute('data-autosubmit') && el.form) el.form.submit()
+  })
+  document.addEventListener('submit', (e) => {
+    const f = e.target
+    if (f instanceof HTMLFormElement && f.dataset.confirm && !confirm(f.dataset.confirm)) {
+      e.preventDefault()
+      e.stopImmediatePropagation()
+    }
+  }, true)
+})()

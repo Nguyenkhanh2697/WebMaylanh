@@ -31,7 +31,11 @@ api.get('/engines', async (c) => {
   return c.json([...set].sort(), 200, { 'Cache-Control': 'public, max-age=300' })
 })
 
-api.get('/vin', async (c) => c.json(await decodeVin(c.env.DB, c.req.query('v') || '')))
+// Giới hạn 60 lần / 10 phút / IP để không bị spam làm tốn lượt đọc database
+api.get('/vin', async (c) => {
+  if ((await rateHit(c.env.DB, 'vin:' + clientIp(c), 600)) > 60) return c.json({ error: 'Bạn tra quá nhiều lần. Vui lòng thử lại sau ít phút.' }, 429)
+  return c.json(await decodeVin(c.env.DB, c.req.query('v') || ''))
+})
 
 api.get('/search', async (c) => {
   const q = c.req.query()
@@ -66,8 +70,11 @@ api.post('/orders', async (c) => {
   if (body.website) return c.json({ error: 'Không gửi được, vui lòng gọi cửa hàng.' }, 400)
   const cut = (v: unknown, n: number) => String(v ?? '').trim().slice(0, n)
   const name = cut(body.customer_name, 100)
-  const phone = (body.phone || '').replace(/[^\d+]/g, '').slice(0, 15)
-  const items = (body.items || []).filter((i) => Number.isInteger(i.id) && i.qty > 0 && i.qty <= 99).slice(0, 50)
+  const phone = String(body.phone ?? '').replace(/[^\d+]/g, '').slice(0, 15)
+  // Dữ liệu từ trình duyệt không đáng tin: sai dạng (không phải mảng, qty lẻ…) thì bỏ dòng đó
+  const items = (Array.isArray(body.items) ? body.items : [])
+    .filter((i) => i && Number.isInteger(i.id) && Number.isInteger(i.qty) && i.qty > 0 && i.qty <= 99)
+    .slice(0, 50)
   if (!name || phone.length < 9) return c.json({ error: 'Vui lòng nhập họ tên và số điện thoại' }, 400)
   if (!items.length) return c.json({ error: 'Giỏ hàng trống' }, 400)
 
@@ -118,7 +125,7 @@ api.post('/quote', async (c) => {
   const cut = (v: unknown, n: number) => String(v ?? '').trim().slice(0, n)
   const name = cut(f.name, 100)
   const phone = cut(f.phone, 20)
-  if (!name || !phone) return c.text('Vui lòng nhập họ tên và số điện thoại', 400)
+  if (!name || phone.replace(/\D/g, '').length < 9) return c.text('Vui lòng nhập họ tên và số điện thoại (ít nhất 9 chữ số)', 400)
   await c.env.DB.prepare('INSERT INTO quote_requests (name, phone, vehicle, message, product_sku) VALUES (?,?,?,?,?)')
     .bind(name, phone, [cut(f.vehicle, 200), f.vin ? `Số khung: ${cut(f.vin, 30).toUpperCase()}` : ''].filter(Boolean).join(' · '), cut(f.message, 2000), cut(f.product_sku, 100) || null)
     .run()

@@ -56,8 +56,9 @@ export const Layout: FC<LayoutProps> = ({ env, title, description, canonical, js
       <meta property="og:image" content={env.SITE_URL + '/logo.svg'} />
       <link rel="stylesheet" href="/style.css" />
       {/* Bật hiệu ứng hiện dần khi có JS; sau 3 giây hiện hết phòng khi app.js lỗi */}
-      <script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js');setTimeout(function(){document.documentElement.classList.add('reveal-all')},3000)" }} />
-      {jsonLd && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />}
+      <script src="/reveal.js"></script>
+      {/* Mã hoá < > & để tên sản phẩm có chữ </script> không thoát được khỏi thẻ script */}
+      {jsonLd && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c').replace(/>/g, '\\u003e').replace(/&/g, '\\u0026') }} />}
     </head>
     <body class={[...[...hidden(env)].map((f) => 'hide-' + f), active ? 'page-' + active : '', (env.CHECKOUT_MODE || 'quote') !== 'pay' ? 'mode-quote' : ''].join(' ')}>
       <header class="site-header">

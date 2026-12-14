@@ -19,7 +19,8 @@ const YEAR_CODES = 'ABCDEFGHJKLMNPRSTVWXY123456789'
 
 // Ký tự thứ 10: chọn năm gần nhất không vượt quá năm sau (xe đời mới thường bán trước 1 năm)
 export function decodeYear(c: string, now = new Date().getFullYear()): number | undefined {
-  const i = YEAR_CODES.indexOf(c)
+  // indexOf('') trả về 0 (= năm 1980/2010), nên chỉ nhận đúng 1 ký tự
+  const i = c.length === 1 ? YEAR_CODES.indexOf(c) : -1
   if (i < 0) return undefined
   // A = 1980 + 30k
   let y = 1980 + i

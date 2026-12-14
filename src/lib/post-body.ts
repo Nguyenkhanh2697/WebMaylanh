@@ -3,7 +3,8 @@
 // Cách 1 dòng trống = đoạn mới. Bài cũ (chỉ có chữ) hiển thị như trước. Mọi chữ đều được mã hoá HTML trước khi gắn thẻ.
 import { escapeHtml } from './text'
 
-const safeUrl = (u: string) => (/^(https?:\/\/|\/)/.test(u) ? u : '')
+// Chỉ nhận link https://, http:// hoặc đường dẫn trong web (/...). Không nhận "//tenmien" hay "/\tenmien" vì trình duyệt hiểu là sang web khác
+const safeUrl = (u: string) => (/^(https?:\/\/|\/(?![/\\]))/.test(u) ? u : '')
 
 function inline(s: string) {
   return escapeHtml(s)
