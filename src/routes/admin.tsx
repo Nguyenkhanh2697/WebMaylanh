@@ -293,7 +293,7 @@ admin.get('/nhap-du-lieu', (c) =>
           <pre id="img-log" class="log"></pre>
         </section>
       </div>
-      <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+      <script src="/vendor/xlsx-0.20.3.full.min.js"></script>
       <script src="/admin-import.js"></script>
       <script src="/admin-images.js"></script>
     </AdminLayout>,
