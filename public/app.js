@@ -424,7 +424,7 @@ function startLoading(withSkeleton) {
   // Dải sản phẩm trượt: thay cả dải bằng 1 trang khung xương
   const track = withSkeleton && document.querySelector('.pslider-track')
   if (track) {
-    track.innerHTML = '<div class="pslider-page"><div class="pgrid loading" aria-busy="true">' + Array.from({ length: 4 }, skeletonCard).join('') + '</div></div>'
+    track.innerHTML = '<div class="pslider-page"><div class="pgrid loading" aria-busy="true">' + Array.from({ length: matchMedia('(max-width:1024px)').matches ? 4 : 8 }, skeletonCard).join('') + '</div></div>'
     return
   }
   const grid = withSkeleton && document.querySelector('.pgrid')
@@ -584,19 +584,55 @@ document.querySelectorAll('.sp-tabs').forEach((tabs) => {
   })
 })
 
-// Dải sản phẩm: 4 thẻ mỗi trang; nút ‹ ›, chấm, vuốt tay (scroll-snap). Không tự chuyển trang, khách tự lướt
+// Dải sản phẩm: máy tính 8 thẻ mỗi trang (4 cột x 2 hàng, 15/12), điện thoại / máy tính bảng 4 thẻ (2x2).
+// Máy chủ chia sẵn trang 8 thẻ; màn hẹp thì chia lại 4 thẻ và vẽ lại chấm. Nút ‹ ›, chấm, vuốt tay (scroll-snap).
+// Tự chuyển trang mỗi 5 giây, dừng khi rê chuột / chạm / bấm vào ô trong dải, khi tab ẩn hoặc máy bật giảm chuyển động
 document.querySelectorAll('[data-pslider]').forEach((sl) => {
   const track = sl.querySelector('.pslider-track')
-  const pages = [...track.children]
-  const dots = [...sl.querySelectorAll('.pslider-dot')]
-  if (pages.length < 2) return
+  const ctrl = sl.querySelector('.pslider-ctrl')
+  const dotsBox = sl.querySelector('.pslider-dots')
+  const cards = [...track.querySelectorAll('.pcard')]
+  const narrow = window.matchMedia('(max-width:1024px)')
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  let cur = 0
+  let pages = [], dots = [], cur = 0, timer, paused = false
   const mark = () => dots.forEach((d, k) => d.classList.toggle('is-active', k === cur))
   const go = (i) => {
+    if (pages.length < 2) return
     cur = (i + pages.length) % pages.length
     track.scrollTo({ left: pages[cur].offsetLeft, behavior: reduce ? 'auto' : 'smooth' })
     mark()
+  }
+  const play = () => {
+    clearInterval(timer)
+    if (!reduce && !paused && !document.hidden && pages.length > 1) timer = setInterval(() => go(cur + 1), 5000)
+  }
+  const build = () => {
+    const per = narrow.matches ? 4 : 8
+    track.innerHTML = ''
+    pages = []
+    for (let i = 0; i < cards.length; i += per) {
+      const page = document.createElement('div')
+      page.className = 'pslider-page'
+      page.setAttribute('role', 'group')
+      page.setAttribute('aria-roledescription', 'slide')
+      const grid = document.createElement('div')
+      grid.className = 'pgrid'
+      cards.slice(i, i + per).forEach((c) => grid.appendChild(c))
+      page.appendChild(grid)
+      track.appendChild(page)
+      pages.push(page)
+    }
+    pages.forEach((pg, i) => pg.setAttribute('aria-label', 'Trang ' + (i + 1) + ' / ' + pages.length))
+    if (dotsBox) {
+      dotsBox.innerHTML = pages.map((_, i) => '<button type="button" class="pslider-dot" data-ps-dot="' + i + '" aria-label="Trang ' + (i + 1) + '"></button>').join('')
+      dots = [...dotsBox.children]
+      dots.forEach((d) => d.addEventListener('click', () => { go(Number(d.dataset.psDot)); play() }))
+    }
+    if (ctrl) ctrl.hidden = pages.length < 2
+    cur = 0
+    track.scrollLeft = 0
+    mark()
+    play()
   }
   // Vuốt tay: cập nhật chấm theo trang đang hiện
   let t
@@ -607,9 +643,19 @@ document.querySelectorAll('[data-pslider]').forEach((sl) => {
       if (i !== cur) { cur = i; mark() }
     }, 80)
   }, { passive: true })
-  sl.querySelector('[data-ps-prev]').addEventListener('click', () => go(cur - 1))
-  sl.querySelector('[data-ps-next]').addEventListener('click', () => go(cur + 1))
-  dots.forEach((d) => d.addEventListener('click', () => go(Number(d.dataset.psDot))))
+  const pause = (v) => { paused = v; play() }
+  sl.addEventListener('mouseenter', () => pause(true))
+  sl.addEventListener('mouseleave', () => pause(false))
+  sl.addEventListener('focusin', () => pause(true))
+  sl.addEventListener('focusout', () => pause(false))
+  // Chạm (điện thoại): dừng lúc đang vuốt, thả tay thì đếm lại từ đầu
+  track.addEventListener('touchstart', () => pause(true), { passive: true })
+  track.addEventListener('touchend', () => pause(false), { passive: true })
+  document.addEventListener('visibilitychange', play)
+  sl.querySelector('[data-ps-prev]')?.addEventListener('click', () => { go(cur - 1); play() })
+  sl.querySelector('[data-ps-next]')?.addEventListener('click', () => { go(cur + 1); play() })
+  narrow.addEventListener('change', build)
+  build()
 })
 
 // Nút kính lúp đầu trang / "Tìm phụ tùng ngay": cuộn tới khung tìm kiếm và mở bàn phím

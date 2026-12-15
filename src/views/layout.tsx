@@ -337,8 +337,9 @@ export const ProductGrid: FC<{ hits: SearchHit[] }> = ({ hits }) => (
   <div class="pgrid">{hits.map((h) => <ProductCard h={h} />)}</div>
 )
 
-// Dải sản phẩm trượt: mỗi trang 4 sản phẩm (máy tính 4 cột, điện thoại 2x2), nút ‹ ›, chấm, vuốt tay; không tự chạy (public/app.js)
-export const ProductSlider: FC<{ hits: SearchHit[]; perPage?: number; moreHref?: string; moreLabel?: string }> = ({ hits, perPage = 4, moreHref, moreLabel }) => {
+// Dải sản phẩm trượt: máy tính mỗi trang 8 sản phẩm (4 cột x 2 hàng); màn ≤ 1024px app.js chia lại 4 (2x2).
+// Nút ‹ ›, chấm, vuốt tay; tự chuyển mỗi 5 giây, dừng khi rê chuột / chạm (public/app.js)
+export const ProductSlider: FC<{ hits: SearchHit[]; perPage?: number; moreHref?: string; moreLabel?: string }> = ({ hits, perPage = 8, moreHref, moreLabel }) => {
   const pages: SearchHit[][] = []
   for (let i = 0; i < hits.length; i += perPage) pages.push(hits.slice(i, i + perPage))
   return (
@@ -351,8 +352,8 @@ export const ProductSlider: FC<{ hits: SearchHit[]; perPage?: number; moreHref?:
         ))}
       </div>
       <div class="pslider-nav">
-        {pages.length > 1 ? (
-          <div class="pslider-ctrl">
+        {hits.length > 4 ? (
+          <div class="pslider-ctrl" hidden={pages.length < 2}>
             <button type="button" class="pslider-btn prev" data-ps-prev aria-label="Sản phẩm trước"><IconChevronRight /></button>
             <div class="pslider-dots">
               {pages.map((_, i) => (
