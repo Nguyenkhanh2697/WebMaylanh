@@ -291,6 +291,9 @@ export const ProductCard: FC<{ h: SearchHit }> = ({ h }) => {
   const canAdd = h.variants === 1 && h.in_stock
   return (
     <div class="pcard">
+      <a href={`/san-pham/${h.slug}`} class="pcard-img" tabindex={-1} aria-hidden="true">
+        <img src={h.image ? `/img/${h.image}` : '/no-image.svg'} alt="" width="300" height="300" loading="lazy" />
+      </a>
       <div class="pcard-top">
         <span class="cat-badge">{h.category}</span>
         {h.oem && <span class="oem">OEM-{h.oem}</span>}

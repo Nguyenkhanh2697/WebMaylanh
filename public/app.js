@@ -413,6 +413,7 @@ topbar.className = 'topbar'
 document.body.appendChild(topbar)
 const skeletonCard = () =>
   '<div class="pcard-skel" aria-hidden="true">' +
+  '<span class="skel" style="width:100%;aspect-ratio:1/1;border-radius:8px"></span>' +
   '<div class="row"><span class="skel" style="width:70px;height:18px"></span><span class="skel" style="width:60px;height:12px"></span></div>' +
   '<span class="skel" style="width:92%;height:16px"></span><span class="skel" style="width:65%;height:16px"></span>' +
   '<span class="skel" style="width:80%;height:12px;margin-top:6px"></span><span class="skel" style="width:55%;height:12px"></span>' +
