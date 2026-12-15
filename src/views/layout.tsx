@@ -180,7 +180,7 @@ export const Layout: FC<LayoutProps> = ({ env, title, description, canonical, js
           </div>
         </div>
         <div class="wrap footer-bottom">
-          <span>© {new Date().getFullYear()} MAYLANHOTO.VN – Phụ tùng điều hoà ô tô</span>
+          <span>MAYLANHOTO.VN – Phụ tùng điều hoà ô tô</span>
           <span>Giao hàng toàn quốc • Tra đúng mã theo xe</span>
         </div>
       </footer>

@@ -176,3 +176,16 @@ describe('rebuildSearchIndex', () => {
     assert.equal((await searchProducts(d, { q: 'loc' })).total, 0)
   })
 })
+
+describe('ảnh đại diện ở thẻ sản phẩm', () => {
+  test('lấy ảnh loại đầu tiên theo thứ tự trang sản phẩm (còn hàng, giá thấp), bỏ qua loại chưa có ảnh', async () => {
+    const d = createDb()
+    await addProduct(d, { sku: 'LG-1', name: 'Lốc Gentra', slug: 'loc-gentra', category: 'Lốc điều hoà', brand: 'Denso', price: 5_000_000, images: '["denso.webp"]' })
+    await addProduct(d, { sku: 'LG-2', name: 'Lốc Gentra', slug: 'loc-gentra', category: 'Lốc điều hoà', brand: 'Sanden', price: 3_000_000, images: '["sanden.webp"]' })
+    await addProduct(d, { sku: 'LG-3', name: 'Lốc Gentra', slug: 'loc-gentra', category: 'Lốc điều hoà', brand: 'Paco', price: 2_000_000 })
+    await addProduct(d, { sku: 'LG-4', name: 'Lốc Gentra', slug: 'loc-gentra', category: 'Lốc điều hoà', brand: 'Valeo', price: 1_000_000, status: 'Hết hàng', images: '["valeo.webp"]' })
+    await rebuildSearchIndex(d)
+    const r = await searchProducts(d, {})
+    assert.equal(r.hits[0].image, 'sanden.webp')
+  })
+})

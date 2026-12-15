@@ -142,7 +142,9 @@ export async function searchProducts(db: D1Database, p: SearchParams) {
     )
     SELECT h.slug, h.name, h.category, h.min_price, h.variants, h.in_stock, h.first_id,
            trim(substr(h.oem_all, 1, CASE WHEN instr(h.oem_all, ';') > 0 THEN instr(h.oem_all, ';') - 1 ELSE length(h.oem_all) END)) AS oem,
-           (SELECT json_extract(p2.images, '$[0]') FROM products p2 WHERE p2.slug = h.slug AND p2.images != '[]' LIMIT 1) AS image,
+           -- Ảnh đại diện: loại đầu tiên có ảnh, theo đúng thứ tự trang sản phẩm (còn hàng, có giá, giá thấp nhất)
+           (SELECT json_extract(p2.images, '$[0]') FROM products p2 WHERE p2.slug = h.slug AND p2.images != '[]' AND p2.images != ''
+            ORDER BY CASE p2.status WHEN 'Còn hàng' THEN 0 ELSE 1 END, p2.price IS NULL, p2.price, p2.id LIMIT 1) AS image,
            f.make AS fit_make, f.model AS fit_model, f.year_from AS fit_from, f.year_to AS fit_to, f.engine AS fit_engine, f.fuel AS fit_fuel
     FROM hits h
     LEFT JOIN fitments f ON f.id = (SELECT id FROM fitments WHERE group_key = h.grp ORDER BY ${fitOrder.map((o) => o + ', ').join('')}id LIMIT 1)
