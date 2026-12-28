@@ -96,24 +96,20 @@ api.post('/orders', async (c) => {
   const ABC = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ'
   const code = 'DH' + [...crypto.getRandomValues(new Uint8Array(8))].map((x) => ABC[x % 32]).join('')
 
-  const order = await c.env.DB.prepare(
-    'INSERT INTO orders (code, customer_name, phone, address, note, total) VALUES (?,?,?,?,?,?) RETURNING id',
-  )
-    .bind(
+  // Đơn + các dòng hàng ghi trong MỘT lần batch (D1 chạy cả lần như một giao dịch): lỗi giữa chừng thì không còn đơn "mồ côi" không có hàng
+  await c.env.DB.batch([
+    c.env.DB.prepare('INSERT INTO orders (code, customer_name, phone, address, note, total) VALUES (?,?,?,?,?,?)').bind(
       code, name, phone,
       [cut(body.address, 300), cut(body.province, 60)].filter(Boolean).join(', ') || null,
       [body.email ? `Email: ${cut(body.email, 120)}` : '', cut(body.note, 2000)].filter(Boolean).join(' · ') || null,
       total,
-    )
-    .first<{ id: number }>()
-
-  await c.env.DB.batch(
-    lines.map((l) =>
-      c.env.DB.prepare('INSERT INTO order_items (order_id, product_id, sku, name, variant, price, qty) VALUES (?,?,?,?,?,?,?)').bind(
-        order!.id, l.p!.id, l.p!.sku, l.p!.name, variantLabel(l.p!), l.p!.price ?? 0, l.i.qty,
+    ),
+    ...lines.map((l) =>
+      c.env.DB.prepare('INSERT INTO order_items (order_id, product_id, sku, name, variant, price, qty) VALUES ((SELECT id FROM orders WHERE code = ?),?,?,?,?,?,?)').bind(
+        code, l.p!.id, l.p!.sku, l.p!.name, variantLabel(l.p!), l.p!.price ?? 0, l.i.qty,
       ),
     ),
-  )
+  ])
   return c.json({ code })
 })
 

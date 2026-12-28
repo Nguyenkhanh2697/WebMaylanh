@@ -1,4 +1,5 @@
 // Tài khoản quản trị (07/12): xem danh sách, thêm tài khoản có chọn quyền, đổi quyền, đổi mật khẩu của mình, xoá tài khoản khác.
+// 28/12: Quản lý đặt lại mật khẩu cho tài khoản khác (người quên mật khẩu): web tạo mật khẩu tạm, hiện 1 lần, đăng xuất mọi máy của người đó.
 // Chỉ quyền Quản lý được quản lý tài khoản; quyền khác chỉ đổi mật khẩu của mình. Quyền: src/lib/roles.ts, cột admins.role.
 // Tên đăng nhập lưu chữ thường, so sánh không phân biệt hoa thường.
 import { Hono } from 'hono'
@@ -22,7 +23,7 @@ const MSG: Record<string, [ok: boolean, text: string]> = {
   sai: [false, 'Mật khẩu hiện tại chưa đúng.'],
   khop: [false, 'Hai lần nhập mật khẩu mới chưa giống nhau.'],
   minh: [false, 'Không xoá hoặc đổi quyền được tài khoản đang đăng nhập.'],
-  quyen: [false, 'Chỉ tài khoản Quản lý mới thêm, xoá hoặc đổi quyền tài khoản.'],
+  quyen: [false, 'Chỉ tài khoản Quản lý mới thêm, xoá, đổi quyền hoặc đặt lại mật khẩu tài khoản.'],
 }
 
 accounts.get('/tai-khoan', async (c) => {
@@ -60,10 +61,16 @@ accounts.get('/tai-khoan', async (c) => {
                   </td>
                   <td class="ad-num">
                     {!self && (
-                      <form method="post" action="/admin/tai-khoan/xoa" data-loader="off" data-confirm={`Xoá tài khoản ${a.username}? Người này sẽ không vào quản trị được nữa.`}>
-                        <input type="hidden" name="id" value={String(a.id)} />
-                        <button class="btn btn-ghost acc-del">Xoá</button>
-                      </form>
+                      <div class="acc-acts">
+                        <form method="post" action="/admin/tai-khoan/dat-lai" data-loader="off" data-confirm={`Đặt lại mật khẩu cho ${a.username}? Web tạo mật khẩu mới, người này bị đăng xuất khỏi mọi máy.`}>
+                          <input type="hidden" name="id" value={String(a.id)} />
+                          <button class="btn btn-ghost acc-reset">Đặt lại mật khẩu</button>
+                        </form>
+                        <form method="post" action="/admin/tai-khoan/xoa" data-loader="off" data-confirm={`Xoá tài khoản ${a.username}? Người này sẽ không vào quản trị được nữa.`}>
+                          <input type="hidden" name="id" value={String(a.id)} />
+                          <button class="btn btn-ghost acc-del">Xoá</button>
+                        </form>
+                      </div>
                     )}
                   </td>
                 </tr>
@@ -137,6 +144,43 @@ accounts.post('/tai-khoan/doi-mat-khau', async (c) => {
   // Phiên ở máy khác hết hiệu lực; máy đang dùng được cấp phiên mới
   await startSession(c, c.get('admin') || '', hash, user.token_ver)
   return c.redirect(back('doi'))
+})
+
+// Mật khẩu tạm dạng Dqt-xxxx-xxxx-xxxx: bỏ chữ dễ nhầm (i, l, o, 0, 1) để đọc qua điện thoại / Zalo
+const TEMP_CHARS = 'abcdefghjkmnpqrstuvwxyz23456789'
+function tempPassword(): string {
+  const b = crypto.getRandomValues(new Uint8Array(12))
+  const s = [...b].map((x) => TEMP_CHARS[x % TEMP_CHARS.length]).join('')
+  return `Dqt-${s.slice(0, 4)}-${s.slice(4, 8)}-${s.slice(8)}`
+}
+
+// Quản lý đặt lại mật khẩu cho người khác (không cho tự đặt lại mình: tự đổi ở form bên dưới bằng mật khẩu hiện tại)
+accounts.post('/tai-khoan/dat-lai', async (c) => {
+  if (c.get('role') !== 'manager') return c.redirect(back('quyen'))
+  const id = Number((await c.req.parseBody()).id)
+  const row = await c.env.DB.prepare('SELECT username FROM admins WHERE id = ?').bind(id).first<{ username: string }>()
+  if (!row) return c.redirect(back(''))
+  if (row.username.toLowerCase() === (c.get('admin') || '').toLowerCase()) return c.redirect(back('minh'))
+  const password = tempPassword()
+  const salt = randomSalt()
+  const name = row.username.toLowerCase()
+  await c.env.DB.batch([
+    // token_ver + 1: mọi phiên cũ của người này hết hiệu lực
+    c.env.DB.prepare('UPDATE admins SET pass_hash = ?, salt = ?, token_ver = token_ver + 1 WHERE id = ?').bind(await hashPassword(password, salt), salt, id),
+    // Gỡ khoá đăng nhập sai của tài khoản này để người đó vào được ngay
+    c.env.DB.prepare('DELETE FROM rate_limits WHERE k = ? OR substr(k, 1, ?) = ?').bind('login:u:' + name, `login:p:${name}:`.length, `login:p:${name}:`),
+  ])
+  // Trả thẳng trang (không đưa mật khẩu lên đường dẫn); trang quản trị đã có Cache-Control: no-store
+  return c.html(
+    <AdminLayout title="Tài khoản" sub="Đặt lại mật khẩu" active="accounts" v={c.var}>
+      <div class="ad-card ad-form-card acc-temp">
+        <h2 class="acc-h">Mật khẩu mới của {row.username}</h2>
+        <p class="acc-temp-pw"><code>{password}</code></p>
+        <p class="ad-muted">Mật khẩu chỉ hiện 1 lần. Báo cho người dùng, người đó đăng nhập xong nên tự đổi lại ở trang Tài khoản. Các máy đang đăng nhập tài khoản này đã bị đăng xuất.</p>
+        <a href="/admin/tai-khoan" class="btn btn-primary">Quay lại Tài khoản</a>
+      </div>
+    </AdminLayout>,
+  )
 })
 
 accounts.post('/tai-khoan/xoa', async (c) => {

@@ -315,8 +315,10 @@ pub.get('/tim-kiem', async (c) => {
   return c.html(
     <Layout env={c.env} active="products" title={`${label ? 'Tìm: ' + label : 'Sản phẩm'} – ${c.env.SITE_NAME}`} noindex={!!label}>
       <PageHead crumbs={[['Trang chủ', '/'], ['Sản phẩm', q.category || q.make ? '/tim-kiem' : undefined], ...(q.category ? [[q.category] as [string]] : q.make ? [[q.make] as [string]] : [])]} />
-      <SearchPanel makes={makes} categories={categories} values={q} />
-      <div class="list-card mt" id="san-pham">
+      {/* 28/12 theo góp ý: khung tìm kiếm thành cột bên trái, danh sách 3 cột bên phải (màn hẹp xếp chồng) */}
+      <div class="shop">
+      <aside class="shop-side"><SearchPanel makes={makes} categories={categories} values={q} /></aside>
+      <div class="list-card shop-main" id="san-pham">
         <div class="list-head">
           <h1 class="bar-title">{label ? `Kết quả: ${label}` : 'Tất cả phụ tùng'}</h1>
           <span class="pc-count">{result.total} sản phẩm</span>
@@ -325,6 +327,7 @@ pub.get('/tim-kiem', async (c) => {
           <div class="empty"><p>Chưa tìm thấy sản phẩm phù hợp.</p><p class="quote-hint">Gửi yêu cầu báo giá, cửa hàng sẽ tìm giúp: <a href="/yeu-cau-bao-gia">Gửi yêu cầu</a></p></div>
         )}
         {result.hasMore && <p class="center more-row"><a class="btn btn-more" data-more href={`/tim-kiem?${next}`}>Xem thêm</a></p>}
+      </div>
       </div>
     </Layout>,
   )
@@ -347,7 +350,8 @@ pub.get('/tra-vin', async (c) => {
   let hits: Awaited<ReturnType<typeof searchProducts>>['hits'] = []
   let make: string | undefined
   let model: string | undefined
-  const groups = r.parts ? Object.values(r.parts).filter(Boolean) : []
+  // Mỗi ô phụ tùng trong file số khung ghi được nhiều mã (mã nhóm xe hoặc mã sản phẩm), cách nhau bằng dấu ;
+  const groups = r.parts ? Object.values(r.parts).flatMap((v) => String(v).split(';')).map((s) => s.trim()).filter(Boolean) : []
   if (groups.length) hits = (await searchProducts(c.env.DB, { groups })).hits
   if (!hits.length && r.make) {
     // Khớp hãng và dòng xe với dữ liệu "Xe phù hợp" (bỏ qua khác biệt dấu cách, gạch: CRV = CR-V)
@@ -357,10 +361,14 @@ pub.get('/tra-vin', async (c) => {
       const key = modelKey(r.model.replace(new RegExp('^' + make, 'i'), ''))
       model = results.find((m) => modelKey(m.model) === key)?.model ?? results.find((m) => key.startsWith(modelKey(m.model)) || modelKey(m.model).startsWith(key))?.model
     }
-    if (make && model) hits = (await searchProducts(c.env.DB, { make, model, year: r.year })).hits
+    // Động cơ ghi rõ xăng / dầu thì bỏ hàng của loại máy kia (vd. Captiva máy dầu không hiện dàn nóng máy xăng)
+    const fuel = /diesel|dầu/i.test(r.engine || '') ? 'Dầu' : /xăng/i.test(r.engine || '') ? 'Xăng' : undefined
+    if (make && model) hits = (await searchProducts(c.env.DB, { make, model, year: r.year, fuel })).hits
   }
 
-  const carText = [r.make, r.model, r.engine, r.year ? `đời ${r.year}` : '', r.country ? `(${r.country})` : ''].filter(Boolean).join(' ')
+  // Dòng xe đã ghi sẵn tên hãng ("Isuzu D-Max") thì không lặp lại hãng
+  const makeText = r.make && r.model?.toLowerCase().startsWith(r.make.toLowerCase()) ? '' : r.make
+  const carText = [makeText, r.model, r.engine, r.year ? `đời ${r.year}` : '', r.country ? `(${r.country})` : ''].filter(Boolean).join(' ')
   const prefill = { make: make || '', year: r.year ? String(r.year) : '', vin: r.vin }
   const quoteLink = `/yeu-cau-bao-gia?vin=${encodeURIComponent(r.vin)}&vehicle=${encodeURIComponent(carText)}`
   return c.html(
@@ -381,7 +389,7 @@ pub.get('/tra-vin', async (c) => {
           </ul>
         )}
         <p class="vin-note">
-          {r.matched === 'full' && 'Danh sách dưới đây là phụ tùng lắp được cho xe này.'}
+          {r.matched === 'full' && (hits.length ? 'Danh sách dưới đây là phụ tùng lắp được cho xe này.' : 'Web chưa có sẵn phụ tùng cho xe này. Gửi số khung để cửa hàng tra giúp.')}
           {r.matched === 'make' && 'Chưa có dữ liệu dòng xe cho số khung này. Chọn thêm dòng xe bên dưới, hoặc gửi số khung để cửa hàng tra giúp.'}
           {r.matched === 'none' && (r.kind === 'invalid' ? 'Số khung gồm 17 ký tự, không có chữ I, O, Q. Kiểm tra lại trên giấy đăng ký xe.' : 'Gửi số khung để cửa hàng tra giúp, hoặc chọn xe bên dưới.')}
         </p>
@@ -554,6 +562,11 @@ pub.get('/gioi-thieu', async (c) => {
   )
 })
 
+// Cột images là chuỗi JSON; dữ liệu hỏng / trống thì coi như chưa có ảnh thay vì làm cả trang lỗi 500
+const imagesOf = (s: string | null): string[] => {
+  try { const a = JSON.parse(s || '[]'); return Array.isArray(a) ? a.filter((x): x is string => typeof x === 'string') : [] } catch { return [] }
+}
+
 // Trang sản phẩm: gộp các dòng cùng tên (cùng slug), khách chọn loại (thương hiệu – xuất xứ – điện áp)
 pub.get('/san-pham/:slug', async (c) => {
   const slug = c.req.param('slug')
@@ -584,7 +597,7 @@ pub.get('/san-pham/:slug', async (c) => {
     price: v.price,
     priceText: formatVnd(v.price),
     status: v.status,
-    images: (JSON.parse(v.images) as string[]).map((k) => `/img/${k}`),
+    images: imagesOf(v.images).map((k) => `/img/${k}`),
     oem: v.oem_codes,
     equiv: v.equiv_codes,
     description: v.description,
@@ -764,6 +777,8 @@ pub.get('/gio-hang', (c) => {
 // Trang đơn mở được bằng mã đơn nên che bớt số điện thoại: 091****678
 const maskPhone = (p: string) => (p.length > 6 ? p.slice(0, 3) + '****' + p.slice(-3) : p)
 pub.get('/don-hang/:code', async (c) => {
+  // Trang có tên khách và món hàng: không cho bộ nhớ đệm (trình duyệt dùng chung, proxy) giữ lại
+  c.header('Cache-Control', 'private, no-store')
   // Chống dò mã đơn: 30 lần / 10 phút / IP
   if ((await rateHit(c.env.DB, 'order-view:' + clientIp(c), 600)) > 30) return c.text('Bạn xem quá nhiều lần. Vui lòng thử lại sau ít phút.', 429)
   const order = await c.env.DB.prepare('SELECT * FROM orders WHERE code = ?').bind(c.req.param('code')).first<{
@@ -869,6 +884,7 @@ pub.get('/img/:key', async (c) => {
   if (!obj) return c.redirect('/no-image.svg', 302)
   return c.body(obj.body as ReadableStream, 200, {
     'Content-Type': obj.httpMetadata?.contentType || 'image/webp',
-    'Cache-Control': 'public, max-age=31536000, immutable',
+    // 1 ngày, không dùng "immutable 1 năm": cửa hàng tải lại ảnh cùng tên (thay ảnh sản phẩm) thì khách thấy ảnh mới trong ngày
+    'Cache-Control': 'public, max-age=86400',
   })
 })

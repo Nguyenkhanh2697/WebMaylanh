@@ -9,6 +9,8 @@ export const clientIp = (c: { req: { header: (k: string) => string | undefined }
 // Cộng 1 lần thử cho khoá k trong cửa sổ `windowSec` giây, trả về số lần đã thử trong cửa sổ hiện tại
 export async function rateHit(db: D1Database, k: string, windowSec: number): Promise<number> {
   const t = now()
+  // Thỉnh thoảng (2% lần gọi) dọn các bản ghi đã hết hạn trên 1 giờ, để bảng không phình mãi vì mỗi IP một dòng
+  if (Math.random() < 0.02) await db.prepare('DELETE FROM rate_limits WHERE reset_at < ?').bind(t - 3600).run().catch(() => {})
   const r = await db.prepare(
     `INSERT INTO rate_limits (k, n, reset_at) VALUES (?1, 1, ?2)
      ON CONFLICT(k) DO UPDATE SET n = CASE WHEN reset_at <= ?3 THEN 1 ELSE n + 1 END,
@@ -36,7 +38,10 @@ export const sameOrigin: MiddlewareHandler<AppEnv> = async (c, next) => {
   if (!['GET', 'HEAD', 'OPTIONS'].includes(c.req.method)) {
     const host = new URL(c.req.url).host
     const src = c.req.header('origin') || c.req.header('referer')
-    let ok = c.req.header('sec-fetch-site') !== 'cross-site'
+    // Trình duyệt mới luôn gửi Sec-Fetch-Site: chỉ nhận "same-origin" (cùng tên miền) hoặc "none" (người dùng tự gõ).
+    // "same-site" (tên miền anh em) và "cross-site" đều bị chặn. Trình duyệt cũ không gửi thì dựa vào Origin / Referer bên dưới.
+    const sfs = c.req.header('sec-fetch-site')
+    let ok = !sfs || sfs === 'same-origin' || sfs === 'none'
     if (src && src !== 'null') { try { ok = ok && new URL(src).host === host } catch { ok = false } }
     if (!ok) return c.text('Yêu cầu không hợp lệ (gửi từ trang khác).', 403)
   }

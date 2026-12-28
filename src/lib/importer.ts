@@ -71,6 +71,7 @@ export async function importProducts(db: D1Database, rows: ProductRow[]) {
 
     const price = toInt(r.price)
     if (Number.isNaN(price)) { errors.push({ row: r.row, message: 'Giá phải là số, ví dụ 2500000' }); continue }
+    if (price != null && (price < 0 || price > 10_000_000_000)) { errors.push({ row: r.row, message: 'Giá phải từ 0 đến 10 tỷ đồng' }); continue }
     const status = s(r.status) || 'Còn hàng'
     if (!STATUSES.includes(status)) { errors.push({ row: r.row, message: `Tình trạng "${status}" không hợp lệ` }); continue }
 

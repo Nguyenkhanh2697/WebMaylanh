@@ -5,7 +5,7 @@ const sayImg = (t) => { if (imgLog) imgLog.textContent += t + '\n' }
 function toKey(filename) {
   const base = filename.replace(/\.[^.]+$/, '')
   return base.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D')
-    .toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') + '.webp'
+    .toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 120) + '.webp' // slice(0,120): khớp slugify() ở máy chủ (src/lib/text.ts), tên file ảnh dài vẫn ra cùng key
 }
 
 async function compress(file, max = 1200, quality = 0.82) {

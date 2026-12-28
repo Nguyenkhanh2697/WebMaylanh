@@ -1793,3 +1793,34 @@ h1,h2,h3,.hero-title strong,.sec-title,.page-title{letter-spacing:-.022em}
 /* 13/12: slide 1 dùng logo DQT thật (bản sáng public/logo-mark-light.svg) thay chữ DQT gõ bằng font */
 .hero-brand-logo{display:block;height:min(40px,calc((100vw - 34px) / 8.6));width:auto;margin:0 0 6px;filter:drop-shadow(0 2px 10px rgba(0,0,0,.35))}
 .hero-mob .hero-title.is-brand span{line-height:0}
+
+/* Trang Sản phẩm (28/12): khung tìm kiếm cột trái, danh sách 3 cột */
+.shop{display:grid;grid-template-columns:280px minmax(0,1fr);gap:20px;align-items:start;margin-top:16px}
+/* Bố cục theo mẫu khách 28/12: cột lọc là thẻ trắng, dải tiêu đề riêng, thẻ sản phẩm nằm trên nền trang */
+.shop-side .search-panel{padding:16px;background:#fff;border:1px solid var(--line);box-shadow:var(--shadow)}
+.shop-side .sp-head h2{font-size:15.5px}
+.shop-main{background:none;border:0;box-shadow:none;padding:0}
+.shop-main .list-head{background:#fff;border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:12px 16px;margin-bottom:16px}
+.shop-main .list-head .bar-title{font-size:15px}
+.shop-main .pgrid{gap:16px}
+.shop-main .pcard{box-shadow:var(--shadow)}
+.shop-main .empty{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:24px}
+.shop-side .sp-row{flex-direction:column;max-width:none}
+.shop-side .sp-row input,.shop-side .input-icon{flex:none;height:40px}
+.shop-side .sp-tabs{max-width:none}
+.shop-side .sp-tab{flex:1;justify-content:center;white-space:nowrap;padding:8px 2px;font-size:12.5px;gap:4px}
+.shop-side .sp-filter-row{grid-template-columns:minmax(0,1fr)}
+.shop-side .btn-navy.tall{grid-column:auto;margin-top:4px}
+.shop-main .pgrid{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media (max-width:1024px){
+  .shop{grid-template-columns:minmax(0,1fr)}
+  .shop-side .sp-filter-row{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .shop-side .btn-navy.tall{grid-column:1/-1}
+}
+@media (max-width:720px){.shop-main .pgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Tài khoản: nút Đặt lại mật khẩu + Xoá, trang hiện mật khẩu tạm (28/12) */
+.acc-acts{display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap}
+.acc-temp{max-width:560px}
+.acc-temp-pw code{display:inline-block;font-size:22px;font-weight:700;letter-spacing:.04em;padding:10px 14px;border-radius:8px;background:var(--mint);color:var(--navy-dd);user-select:all}
+.acc-reset{padding:6px 12px;font-size:13px}

@@ -4,7 +4,7 @@ Dùng: python3 seed/vin_xlsx_to_sql.py "So khung.xlsx" > seed/vin.sql
 import json, sys
 from openpyxl import load_workbook
 
-PART_COLS = ['Lốc', 'Dàn nóng', 'Dàn lạnh', 'Quạt dàn nóng', 'Quạt dàn lạnh', 'Van tiết lưu', 'Van áp suất']
+PART_COLS = ['Lốc', 'Dàn nóng', 'Dàn lạnh', 'Quạt dàn nóng', 'Quạt dàn lạnh', 'Van tiết lưu', 'Van áp suất', 'Phụ tùng khác']
 FIX = {'Sanfafe': 'Santafe', 'Pajerosport': 'Pajero Sport', 'CRV': 'CR-V'}
 
 def q(v):

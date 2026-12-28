@@ -77,16 +77,16 @@ admin.post('/dang-nhap', async (c) => {
   const password = String(f.password || '').slice(0, 200)
   const ip = clientIp(c), uname = username.toLowerCase()
   const kPair = `login:p:${uname}:${ip}`, kUser = 'login:u:' + uname, kIp = 'login:ip:' + ip
-  const locked = Math.max(await lockedFor(c.env.DB, kPair, 5), await lockedFor(c.env.DB, kUser, 30), await lockedFor(c.env.DB, kIp, 20))
-  if (locked) return c.html(<LoginPage username={username} locked={locked} />, 429)
+  // Đếm lần thử TRƯỚC khi kiểm tra mật khẩu (câu lệnh đếm của D1 chạy nguyên khối): gửi hàng chục yêu cầu cùng lúc
+  // cũng chỉ lọt tối đa số lần cho phép. Nếu đếm sau thì cả loạt yêu cầu đều qua được bước kiểm tra "đã bị khoá chưa".
+  const [nPair, nUser, nIp] = [await rateHit(c.env.DB, kPair, LOGIN_WINDOW), await rateHit(c.env.DB, kUser, LOGIN_WINDOW), await rateHit(c.env.DB, kIp, LOGIN_WINDOW)]
+  if (nPair > 5 || nUser > 30 || nIp > 20) {
+    const locked = Math.max(await lockedFor(c.env.DB, kPair, 6), await lockedFor(c.env.DB, kUser, 31), await lockedFor(c.env.DB, kIp, 21), 1)
+    return c.html(<LoginPage username={username} locked={locked} />, 429)
+  }
   const user = await loadAdmin(c.env.DB, username)
   const ok = user ? await verifyPassword(password, user.salt, user.pass_hash) : (await hashPassword(password, DUMMY_SALT), false)
-  if (!user || !ok) {
-    await rateHit(c.env.DB, kPair, LOGIN_WINDOW)
-    await rateHit(c.env.DB, kUser, LOGIN_WINDOW)
-    await rateHit(c.env.DB, kIp, LOGIN_WINDOW)
-    return c.html(<LoginPage username={username} wrong />, 401)
-  }
+  if (!user || !ok) return c.html(<LoginPage username={username} wrong />, 401)
   await rateClear(c.env.DB, kPair, kUser)
   await startSession(c, user.username, user.pass_hash, user.token_ver)
   return c.redirect('/admin')
@@ -307,10 +307,15 @@ admin.post('/api/sheet', async (c) => {
   const { url } = await c.req.json<{ url?: string }>().catch(() => ({ url: '' }))
   const id = /docs\.google\.com\/spreadsheets\/d\/([\w-]{20,})/.exec(String(url || ''))?.[1]
   if (!id) return c.json({ error: 'Link chưa đúng. Dán link Google Sheet dạng https://docs.google.com/spreadsheets/d/…' }, 400)
-  const res = await fetch(`https://docs.google.com/spreadsheets/d/${id}/export?format=xlsx`, { redirect: 'follow' })
+  // Hết 20 giây không trả lời thì bỏ; file quá 15MB thì từ chối (tránh treo / tốn bộ nhớ nếu Google trả file lạ rất lớn)
+  let res: Response
+  try { res = await fetch(`https://docs.google.com/spreadsheets/d/${id}/export?format=xlsx`, { redirect: 'follow', signal: AbortSignal.timeout(20_000) }) }
+  catch { return c.json({ error: 'Google không trả lời kịp. Bạn thử lại sau ít phút.' }, 502) }
   const type = res.headers.get('content-type') || ''
   if (!res.ok || !type.includes('spreadsheet')) return c.json({ error: 'Không đọc được Sheet. Mở Sheet → Chia sẻ → "Bất kỳ ai có đường liên kết" → Người xem, rồi thử lại.' }, 400)
-  return new Response(res.body, { headers: { 'Content-Type': type } })
+  const buf = await res.arrayBuffer()
+  if (buf.byteLength > 15 * 1024 * 1024) return c.json({ error: 'Sheet quá lớn (trên 15MB). Hãy chia nhỏ file.' }, 400)
+  return new Response(buf, { headers: { 'Content-Type': type } })
 })
 
 // Chỉ nhận { rows: [ {...}, ... ] }; sai dạng thì báo 400 thay vì lỗi 500
