@@ -250,7 +250,7 @@ export const SearchPanel: FC<{
           <label><span>Tên xe <i class="req">*</i></span>
             <select name="model" id="vf-model" data-selected={values.model || ''}><option value="">Chọn tên xe</option></select>
           </label>
-          <label><span>Năm sản xuất <i class="req">*</i></span>
+          <label><span>Năm sản xuất</span>
             <select name="year" id="vf-year">
               <option value="">Chọn năm sản xuất</option>
               {years.map((y) => <option value={String(y)} selected={values.year === String(y)}>{y}</option>)}
@@ -266,7 +266,7 @@ export const SearchPanel: FC<{
             </select>
           </label>
           {values.price && <input type="hidden" name="price" value={values.price} />}
-          <button class="btn-navy tall" type="submit" data-vf-submit aria-disabled="true" title="Chọn Hãng xe, Tên xe và Năm sản xuất trước">Xem phụ tùng</button>
+          <button class="btn-navy tall" type="submit" data-vf-submit aria-disabled="true" title="Chọn Hãng xe và Tên xe trước">Xem phụ tùng</button>
         </div>
       </form>
       {quick.length > 0 && (

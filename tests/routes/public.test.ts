@@ -320,3 +320,28 @@ describe('header bảo mật và lập chỉ mục', () => {
     assert.ok((await rb.text()).includes('Disallow: /'))
   })
 })
+
+describe('bộ lọc trang Sản phẩm (28/12)', () => {
+  test('hiện Danh mục, Hãng xe, Tên xe kèm số lượng; Danh mục đứng trước', async () => {
+    const t = setup(); await seed(t)
+    const html = await (await t.call('/tim-kiem')).text()
+    assert.match(html, /id="shop-filter"/)
+    assert.ok(html.indexOf('>Danh mục<') < html.indexOf('>Hãng xe<'), 'Danh mục phải ở trên Hãng xe')
+    assert.match(html, /value="Hyundai"[^>]*\/?>\s*<span>Hyundai<\/span> <em>\(1\)<\/em>/)
+    assert.match(html, /data-make="Toyota"/)
+  })
+  test('tích nhiều hãng cùng lúc, danh mục là 1 ô chọn', async () => {
+    const t = setup(); await seed(t)
+    const both = await (await t.call('/tim-kiem?make=Hyundai&make=Toyota')).text()
+    assert.match(both, /dan-nong-accent/); assert.match(both, /loc-innova/)
+    const one = await (await t.call('/tim-kiem?make=Hyundai&make=Toyota&category=' + encodeURIComponent('Lốc điều hoà'))).text()
+    assert.doesNotMatch(one, /href="\/san-pham\/dan-nong-accent"/); assert.match(one, /loc-innova/)
+    const cat = await (await t.call('/tim-kiem?category=' + encodeURIComponent('Lốc điều hoà'))).text()
+    assert.match(cat, /<option value="Lốc điều hoà" selected="">Lốc điều hoà \(1\)<\/option>/)
+  })
+  test('giá trị lạ hoặc quá nhiều không gây lỗi', async () => {
+    const t = setup(); await seed(t)
+    const many = Array.from({ length: 80 }, (_, i) => 'make=x' + i).join('&')
+    for (const u of ['/tim-kiem?make=__proto__&model=constructor', '/tim-kiem?' + many, '/tim-kiem?make=&model=&category=']) assert.equal((await t.call(u)).status, 200, u)
+  })
+})

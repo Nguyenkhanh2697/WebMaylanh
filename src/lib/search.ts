@@ -12,6 +12,10 @@ export type SearchParams = {
   brand?: string
   priceMin?: number
   groups?: string[] // mã nhóm xe lấy từ dữ liệu số khung
+  // Trang Sản phẩm (28/12): bộ lọc ô tích, chọn nhiều hãng / tên xe / danh mục cùng lúc
+  makes?: string[]
+  models?: string[]
+  categories?: string[]
   priceMax?: number
   page?: number
 }
@@ -62,10 +66,13 @@ export async function searchProducts(db: D1Database, p: SearchParams) {
       binds.push(fq)
     }
   }
-  if (p.category) {
-    where.push('p.category = ?')
-    binds.push(p.category)
+  const cats = p.categories?.length ? p.categories : p.category ? [p.category] : []
+  if (cats.length) {
+    where.push(`p.category IN (${cats.map(() => '?').join(',')})`)
+    binds.push(...cats)
   }
+  const makes = p.makes?.length ? p.makes : p.make ? [p.make] : []
+  const models = p.models?.length ? p.models : p.model ? [p.model] : []
   if (p.origin) {
     where.push('p.origin = ?')
     binds.push(p.origin)
@@ -87,15 +94,15 @@ export async function searchProducts(db: D1Database, p: SearchParams) {
     where.push('p.price < ?')
     binds.push(p.priceMax)
   }
-  if (p.make || p.model || p.year || p.fuel || p.engine) {
+  if (makes.length || models.length || p.year || p.fuel || p.engine) {
     const f: string[] = ['f.group_key = COALESCE(p.vehicle_group, p.sku)']
-    if (p.make) {
-      f.push('f.make = ?')
-      binds.push(p.make)
+    if (makes.length) {
+      f.push(`f.make IN (${makes.map(() => '?').join(',')})`)
+      binds.push(...makes)
     }
-    if (p.model) {
-      f.push('f.model = ?')
-      binds.push(p.model)
+    if (models.length) {
+      f.push(`f.model IN (${models.map(() => '?').join(',')})`)
+      binds.push(...models)
     }
     if (p.year) {
       // Đời xe tính theo khoảng: chọn 2014 ra cả hàng lắp 2012–2017
@@ -117,8 +124,8 @@ export async function searchProducts(db: D1Database, p: SearchParams) {
   // Dòng xe hiện trên thẻ: khách đang lọc xe nào thì ưu tiên xe đó (góp ý 05/12), không thì lấy xe nhập đầu tiên
   const fitOrder: string[] = []
   const fitBinds: unknown[] = []
-  if (p.make) { fitOrder.push('(make = ?) DESC'); fitBinds.push(p.make) }
-  if (p.model) { fitOrder.push('(model = ?) DESC'); fitBinds.push(p.model) }
+  if (makes.length) { fitOrder.push(`(make IN (${makes.map(() => '?').join(',')})) DESC`); fitBinds.push(...makes) }
+  if (models.length) { fitOrder.push(`(model IN (${models.map(() => '?').join(',')})) DESC`); fitBinds.push(...models) }
   if (p.year) { fitOrder.push('(year_from <= ? AND (year_to IS NULL OR year_to >= ?)) DESC'); fitBinds.push(p.year, p.year) }
   const page = Math.max(1, p.page || 1)
 

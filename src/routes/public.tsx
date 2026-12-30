@@ -12,6 +12,7 @@ import { renderPostBody } from '../lib/post-body'
 import { isMainHost } from '../lib/flags'
 import { clientIp, rateHit } from '../lib/security'
 import { raw } from 'hono/html'
+import { ShopFilter, type ShopFacets } from '../views/shop-filter'
 
 export const pub = new Hono<AppEnv>()
 
@@ -25,6 +26,31 @@ async function categoriesList(env: Env) {
 async function makesList(env: Env) {
   const { results } = await env.DB.prepare('SELECT DISTINCT make FROM fitments ORDER BY make').all<{ make: string }>()
   return results.map((r) => r.make)
+}
+
+// Số liệu cho bộ lọc trang Sản phẩm: đếm số trang sản phẩm theo danh mục, hãng, tên xe; động cơ kèm xe để lọc trên trình duyệt
+async function shopFacets(env: Env): Promise<ShopFacets> {
+  const join = 'FROM products p JOIN fitments f ON f.group_key = COALESCE(p.vehicle_group, p.sku)'
+  const [cats, makes, models, engines] = await Promise.all([
+    env.DB.prepare("SELECT category AS value, COUNT(DISTINCT slug) AS n FROM products WHERE category IS NOT NULL AND category != '' GROUP BY category ORDER BY category").all<{ value: string; n: number }>(),
+    env.DB.prepare(`SELECT f.make AS value, COUNT(DISTINCT p.slug) AS n ${join} GROUP BY f.make ORDER BY n DESC, f.make`).all<{ value: string; n: number }>(),
+    env.DB.prepare(`SELECT f.model AS value, f.make AS make, COUNT(DISTINCT p.slug) AS n ${join} GROUP BY f.make, f.model ORDER BY n DESC, f.model`).all<{ value: string; n: number; make: string }>(),
+    env.DB.prepare("SELECT DISTINCT make, model, engine FROM fitments WHERE engine IS NOT NULL AND engine != ''").all<{ make: string; model: string; engine: string }>(),
+  ])
+  const main = cats.results.filter((c) => MAIN_CATEGORIES.includes(c.value)).sort((a, b) => MAIN_CATEGORIES.indexOf(a.value) - MAIN_CATEGORIES.indexOf(b.value))
+  const eng = new Map<string, Set<string>>()
+  for (const r of engines.results) {
+    for (const e of r.engine.split(';').map((x) => x.trim()).filter((x) => x && x !== 'Tất cả')) {
+      if (!eng.has(e)) eng.set(e, new Set())
+      eng.get(e)!.add(`${r.make}|${r.model}`)
+    }
+  }
+  return {
+    categories: [...main, ...cats.results.filter((c) => !MAIN_CATEGORIES.includes(c.value))],
+    makes: makes.results,
+    models: models.results,
+    engines: [...eng.keys()].sort().map((value) => ({ value, cars: [...eng.get(value)!].join(';') })),
+  }
 }
 
 // Đọc tham số lọc từ URL (dùng chung cho trang chủ và trang tìm kiếm)
@@ -308,20 +334,30 @@ pub.get('/', async (c) => {
 pub.get('/tim-kiem', async (c) => {
   const q = c.req.query()
   const params = readParams(q)
-  const [makes, categories, result] = await Promise.all([makesList(c.env), categoriesList(c.env), searchProducts(c.env.DB, params)])
+  // Ô tích chọn nhiều: ?make=Kia&make=Hyundai (tối đa 30 giá trị mỗi loại)
+  const multi = (k: string) => [...new Set((c.req.queries(k) || []).map((v) => v.trim().slice(0, 100)).filter(Boolean))].slice(0, 30)
+  const sel = { q: q.q, categories: multi('category'), makes: multi('make'), models: multi('model'), year: q.year, engine: q.engine, price: q.price }
+  Object.assign(params, { makes: sel.makes, models: sel.models, categories: sel.categories })
+  const [facets, result] = await Promise.all([shopFacets(c.env), searchProducts(c.env.DB, params)])
   const pr = priceRange(q.price)
-  const label = [q.q, q.make, q.model, q.year, q.engine, q.category, q.price ? pr.label : ''].filter(Boolean).join(' · ')
-  const next = new URLSearchParams({ ...q, page: String(result.page + 1) }).toString()
+  const label = [q.q, ...sel.makes, ...sel.models, q.year, q.engine, ...sel.categories, q.price ? pr.label : ''].filter(Boolean).join(' · ')
+  const nextQs = new URL(c.req.url).searchParams
+  nextQs.set('page', String(result.page + 1))
+  const next = nextQs.toString()
   return c.html(
     <Layout env={c.env} active="products" title={`${label ? 'Tìm: ' + label : 'Sản phẩm'} – ${c.env.SITE_NAME}`} noindex={!!label}>
       <PageHead crumbs={[['Trang chủ', '/'], ['Sản phẩm', q.category || q.make ? '/tim-kiem' : undefined], ...(q.category ? [[q.category] as [string]] : q.make ? [[q.make] as [string]] : [])]} />
       {/* 28/12 theo góp ý: khung tìm kiếm thành cột bên trái, danh sách 3 cột bên phải (màn hẹp xếp chồng) */}
       <div class="shop">
-      <aside class="shop-side"><SearchPanel makes={makes} categories={categories} values={q} /></aside>
+      <aside class="shop-side"><ShopFilter facets={facets} sel={sel} /></aside>
       <div class="list-card shop-main" id="san-pham">
         <div class="list-head">
           <h1 class="bar-title">{label ? `Kết quả: ${label}` : 'Tất cả phụ tùng'}</h1>
           <span class="pc-count">{result.total} sản phẩm</span>
+          <form action="/tim-kiem" method="get" class="shop-q" role="search">
+            <input name="q" type="search" value={q.q || ''} placeholder="Tìm theo tên, mã phụ tùng..." aria-label="Tìm theo tên hoặc mã" />
+            <button type="submit" aria-label="Tìm"><IconSearch size={16} /></button>
+          </form>
         </div>
         {result.hits.length ? <ProductGrid hits={result.hits} /> : (
           <div class="empty"><p>Chưa tìm thấy sản phẩm phù hợp.</p><p class="quote-hint">Gửi yêu cầu báo giá, cửa hàng sẽ tìm giúp: <a href="/yeu-cau-bao-gia">Gửi yêu cầu</a></p></div>

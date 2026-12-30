@@ -73,15 +73,15 @@ async function loadEngines() {
   const url = '/api/engines?make=' + encodeURIComponent(make) + '&model=' + encodeURIComponent(model)
   await fetchInto(engineSel, make && url, 'Chọn động cơ')
 }
-// Nút "Xem phụ tùng" chỉ bấm được khi đã chọn đủ Hãng xe, Tên xe, Năm sản xuất (13/12)
+// Nút "Xem phụ tùng" chỉ bấm được khi đã chọn Hãng xe, Tên xe (13/12; bỏ bắt buộc Năm sản xuất 28/12)
 const yearSel = document.getElementById('vf-year')
 const vfBtn = document.querySelector('[data-vf-submit]')
-const vfNeed = () => [makeSel, modelSel, yearSel].filter((s) => s && !s.value)
+const vfNeed = () => [makeSel, modelSel].filter((s) => s && !s.value)
 function vfCheck() {
   if (!vfBtn) return
   const ok = vfNeed().length === 0
   vfBtn.setAttribute('aria-disabled', ok ? 'false' : 'true')
-  vfBtn.title = ok ? '' : 'Chọn Hãng xe, Tên xe và Năm sản xuất trước'
+  vfBtn.title = ok ? '' : 'Chọn Hãng xe và Tên xe trước'
   ;[makeSel, modelSel, yearSel].forEach((s) => s && s.value && s.closest('label')?.classList.remove('is-missing'))
 }
 if (vfBtn) {
@@ -721,3 +721,60 @@ document.addEventListener('click', async (e) => {
     location.href = a.href
   }
 })
+
+// Bộ lọc trang Sản phẩm (28/12): tìm trong danh sách, Xem thêm / Thu gọn, Tên xe + Động cơ đi theo Hãng xe đã tích
+const sf = document.getElementById('shop-filter')
+if (sf) {
+  const norm = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/gi, 'd').toLowerCase()
+  const groups = [...sf.querySelectorAll('[data-sf-group]')]
+  const refresh = (g) => {
+    const find = g.querySelector('[data-sf-find]')
+    const term = find ? norm(find.value.trim()) : ''
+    const open = g.classList.contains('is-open') || !!term
+    let extra = 0
+    g.querySelectorAll('li').forEach((li) => {
+      const off = li.dataset.off === '1'
+      const match = !term || norm(li.textContent).includes(term)
+      const isExtra = li.classList.contains('is-extra') && !li.querySelector('input').checked
+      if (isExtra && !off && match) extra++
+      li.hidden = off || !match || (isExtra && !open)
+    })
+    const more = g.querySelector('[data-sf-more]')
+    if (more) {
+      more.hidden = !!term || (!extra && !g.classList.contains('is-open'))
+      more.textContent = g.classList.contains('is-open') ? 'Thu gọn' : 'Xem thêm'
+    }
+  }
+  const byName = (n) => groups.find((g) => g.dataset.sfGroup === n)
+  const checked = (n) => [...sf.querySelectorAll(`input[name="${n}"]:checked`)].map((i) => i.value)
+  const syncCars = () => {
+    const makes = checked('make')
+    const models = byName('model')
+    if (models) {
+      models.querySelectorAll('li').forEach((li) => {
+        const off = makes.length > 0 && !makes.includes(li.dataset.make)
+        li.dataset.off = off ? '1' : ''
+        if (off) li.querySelector('input').checked = false
+      })
+      refresh(models)
+    }
+    const cars = [...sf.querySelectorAll('input[name="model"]:checked')].map((i) => i.closest('li').dataset.make + '|' + i.value)
+    const eng = sf.querySelector('[data-sf-engine]')
+    if (eng) {
+      ;[...eng.options].forEach((o) => {
+        if (!o.value) return
+        const list = (o.dataset.cars || '').split(';')
+        const ok = cars.length ? list.some((x) => cars.includes(x)) : makes.length ? list.some((x) => makes.includes(x.split('|')[0])) : true
+        o.hidden = o.disabled = !ok
+        if (!ok && o.selected) eng.value = ''
+      })
+    }
+  }
+  groups.forEach((g) => {
+    g.querySelector('[data-sf-find]')?.addEventListener('input', () => refresh(g))
+    g.querySelector('[data-sf-more]')?.addEventListener('click', () => { g.classList.toggle('is-open'); refresh(g) })
+    refresh(g)
+  })
+  sf.addEventListener('change', (e) => { if (e.target.name === 'make' || e.target.name === 'model') syncCars() })
+  syncCars()
+}
